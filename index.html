@@ -1,0 +1,4343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>MindTRAINER — Entrenador Mental</title>
+<meta name="description" content="Entrenador mental minimalista y responsivo con 13 juegos cognitivos infinitos, niveles ilimitados configurables, 1/Double/Triple N-Back, gráficas de sesiones y juegos, y exportación JSON/LocalStorage.">
+<meta property="og:title" content="MindTRAINER — Entrenador Mental">
+<meta property="og:description" content="Entrena cálculo, memoria, atención y reflejos con niveles ilimitados desde el nivel 1.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#090d16;
+  --surface:#111827;
+  --surface-2:#1a2234;
+  --border:rgba(255,255,255,.09);
+  --border-strong:rgba(255,255,255,.16);
+  --accent:#38bdf8;
+  --accent-dim:rgba(56,189,248,.14);
+  --success:#10b981;
+  --success-dim:rgba(16,185,129,.15);
+  --danger:#f43f5e;
+  --danger-dim:rgba(244,63,94,.15);
+  --warning:#f59e0b;
+  --warning-dim:rgba(245,158,11,.15);
+  --purple:#a78bfa;
+  --purple-dim:rgba(167,139,250,.15);
+  --text:#f1f5f9;
+  --text-muted:#94a3b8;
+  --radius:14px;
+  --radius-sm:10px;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.tabular{font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* App Shell */
+.app-container{
+  max-width:1180px;
+  margin:0 auto;
+  padding:16px 20px 48px;
+}
+
+/* Top Bar */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px 0 20px;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+}
+.brand-mark{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:var(--accent-dim);
+  border:1px solid rgba(56,189,248,.35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--accent);
+  font-weight:800;
+  font-size:1rem;
+  flex-shrink:0;
+}
+.brand-name{
+  font-size:1.15rem;
+  font-weight:700;
+  letter-spacing:-0.02em;
+  white-space:nowrap;
+}
+.nav-tabs{
+  display:flex;
+  gap:4px;
+  background:var(--surface);
+  padding:4px;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+.nav-tab{
+  padding:8px 14px;
+  min-height:40px;
+  border:none;
+  background:transparent;
+  color:var(--text-muted);
+  cursor:pointer;
+  border-radius:8px;
+  font-weight:600;
+  font-size:.875rem;
+  transition:background .15s,color .15s;
+  white-space:nowrap;
+}
+.nav-tab.active{
+  background:var(--surface-2);
+  color:var(--text);
+}
+.nav-tab:hover:not(.active){color:var(--text)}
+.topbar-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+/* Buttons */
+.btn{
+  padding:10px 18px;
+  min-height:44px;
+  border-radius:var(--radius-sm);
+  border:1px solid transparent;
+  cursor:pointer;
+  font-weight:600;
+  font-size:.875rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:background .15s,border-color .15s,transform .12s;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{
+  background:var(--accent);
+  color:#06121e;
+  font-weight:700;
+}
+.btn-primary:hover:not(:disabled){background:#7dd3fc}
+.btn-ghost{
+  background:var(--surface);
+  border-color:var(--border);
+  color:var(--text);
+}
+.btn-ghost:hover:not(:disabled){
+  background:var(--surface-2);
+  border-color:var(--border-strong);
+}
+.btn-danger{
+  background:var(--danger-dim);
+  border-color:rgba(244,63,94,.35);
+  color:#fda4af;
+}
+.btn-danger:hover:not(:disabled){background:rgba(244,63,94,.25)}
+.btn-sm{padding:6px 12px;min-height:36px;font-size:.8rem}
+
+/* Intro Strip */
+.hero-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:22px 0 18px;
+  flex-wrap:wrap;
+}
+.hero-copy h1{
+  font-size:clamp(1.35rem,2.5vw,1.85rem);
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.hero-copy p{
+  color:var(--text-muted);
+  font-size:.9rem;
+  margin-top:4px;
+}
+.data-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+/* Filter Row */
+.filter-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.cat-filters{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.cat-btn{
+  padding:7px 12px;
+  min-height:36px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text-muted);
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .15s;
+}
+.cat-btn.active{
+  background:var(--accent-dim);
+  border-color:rgba(56,189,248,.4);
+  color:var(--accent);
+}
+.cat-btn:hover:not(.active){color:var(--text);border-color:var(--border-strong)}
+
+/* Games Grid */
+.games-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(275px,1fr));
+  gap:14px;
+}
+.game-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:14px;
+  transition:border-color .15s,background .15s;
+}
+.game-card:hover{
+  border-color:var(--border-strong);
+  background:#141c2e;
+}
+.game-card-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.game-card-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.game-icon{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.25rem;
+  flex-shrink:0;
+}
+.game-card h3{
+  font-size:1rem;
+  font-weight:700;
+  line-height:1.25;
+}
+.game-meta{
+  font-size:.78rem;
+  color:var(--text-muted);
+  margin-top:2px;
+}
+.game-desc{
+  font-size:.84rem;
+  color:var(--text-muted);
+  line-height:1.45;
+}
+.game-card-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.level-stepper{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:2px;
+}
+.step-btn{
+  width:32px;
+  height:32px;
+  border:none;
+  background:transparent;
+  color:var(--text);
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:1rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.step-btn:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.step-btn:disabled{opacity:.3;cursor:not-allowed}
+.step-val{
+  font-size:.78rem;
+  font-weight:600;
+  padding:0 6px;
+  color:var(--text);
+  white-space:nowrap;
+}
+.level-select{
+  background:var(--surface-2);
+  color:var(--text);
+  border:none;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  padding:4px 6px;
+  cursor:pointer;
+  font-family:var(--font-mono);
+}
+
+/* Panels / Sections */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-top:16px;
+}
+.panel-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.panel-title{font-size:1.08rem;font-weight:700}
+.panel-sub{font-size:.85rem;color:var(--text-muted);margin-top:2px}
+
+/* Session Config List */
+.session-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:10px;
+  margin:16px 0;
+}
+.session-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+.session-item.excluded{opacity:.48}
+.session-item-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.session-check{
+  width:20px;
+  height:20px;
+  accent-color:var(--accent);
+  cursor:pointer;
+  flex-shrink:0;
+}
+.session-item-name{
+  font-size:.88rem;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.session-item-sub{
+  font-size:.75rem;
+  color:var(--text-muted);
+  white-space:nowrap;
+}
+
+/* Stats */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-top:16px;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.stat-value{
+  font-size:1.65rem;
+  font-weight:700;
+  color:var(--text);
+}
+.stat-label{
+  font-size:.8rem;
+  color:var(--text-muted);
+  margin-top:4px;
+}
+.chart-tabs{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.chart-tab{
+  padding:6px 11px;
+  min-height:34px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text-muted);
+  font-size:.78rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.chart-tab.active{
+  background:var(--accent-dim);
+  border-color:rgba(56,189,248,.4);
+  color:var(--accent);
+}
+.chart-wrap{
+  width:100%;
+  height:240px;
+  position:relative;
+}
+canvas{display:block;width:100%;height:100%}
+
+/* History Rows & Toolbar */
+.history-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.history-select{
+  background:var(--surface-2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:.8rem;
+  font-weight:600;
+  padding:7px 10px;
+  min-height:36px;
+  cursor:pointer;
+}
+.history-row-wrap{
+  border-bottom:1px solid var(--border);
+}
+.history-row-wrap:last-child{border-bottom:none}
+.history-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  font-size:.88rem;
+}
+.history-row-main{min-width:0}
+.history-row-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.history-session-detail{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  margin:0 0 12px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:8px 16px;
+  font-size:.8rem;
+}
+.history-session-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  color:var(--text-muted);
+}
+.history-session-item strong{color:var(--text);white-space:nowrap}
+
+/* Achievements (Logros) */
+.ach-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.ach-overall-bar{
+  width:100%;
+  height:6px;
+  background:var(--surface-2);
+  border-radius:99px;
+  overflow:hidden;
+  margin-bottom:14px;
+}
+.ach-overall-fill{
+  height:100%;
+  background:var(--accent);
+  transition:width .25s ease;
+}
+.ach-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(255px,1fr));
+  gap:10px;
+}
+.ach-card{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+}
+.ach-card.locked{opacity:.72}
+.ach-card.unlocked.tier-bronze{border-color:rgba(217,119,6,.45);background:rgba(217,119,6,.07)}
+.ach-card.unlocked.tier-silver{border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.08)}
+.ach-card.unlocked.tier-gold{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.08)}
+.ach-card.unlocked.tier-platinum{border-color:rgba(56,189,248,.58);background:rgba(56,189,248,.09)}
+.ach-medal{
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.3rem;
+  flex-shrink:0;
+}
+.ach-card.locked .ach-medal{filter:grayscale(1)}
+.ach-body{min-width:0;flex:1}
+.ach-title{font-size:.9rem;font-weight:700;color:var(--text);line-height:1.25}
+.ach-desc{font-size:.79rem;color:var(--text-muted);margin-top:3px;line-height:1.35}
+.ach-meta{font-size:.73rem;color:var(--text-muted);margin-top:6px}
+.ach-card.unlocked.tier-gold .ach-meta{color:#fbbf24}
+.ach-card.unlocked.tier-platinum .ach-meta{color:var(--accent)}
+.ach-card.unlocked.tier-silver .ach-meta{color:#cbd5e1}
+.ach-card.unlocked.tier-bronze .ach-meta{color:#f59e0b}
+.ach-bar{
+  width:100%;
+  height:4px;
+  border-radius:99px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+  margin-top:7px;
+}
+.ach-bar-fill{
+  height:100%;
+  background:var(--accent);
+}
+.result-ach-box{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.result-ach-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:6px 0;
+  font-size:.86rem;
+}
+
+/* Game Screen */
+.game-screen{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  z-index:1000;
+  flex-direction:column;
+  overflow-y:auto;
+}
+.game-screen.active{display:flex}
+.game-hud{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 20px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  flex-wrap:wrap;
+}
+.game-hud-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.game-hud-title{
+  font-size:1rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.game-hud-stats{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.hud-item{text-align:right}
+.hud-label{
+  font-size:.68rem;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.hud-val{
+  font-size:1rem;
+  font-weight:700;
+  color:var(--text);
+}
+.hud-lives{
+  color:var(--danger);
+  letter-spacing:2px;
+  font-size:1rem;
+}
+.game-stage{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px 16px 32px;
+  width:100%;
+  max-width:780px;
+  margin:0 auto;
+}
+
+/* Pre-Game Setup */
+.pregame-card{
+  width:100%;
+  max-width:460px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  text-align:center;
+}
+.pregame-icon{font-size:2.6rem;margin-bottom:8px}
+.pregame-card h2{font-size:1.35rem;font-weight:700}
+.pregame-desc{color:var(--text-muted);font-size:.9rem;margin:8px 0 18px}
+.pregame-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:18px;
+}
+.pregame-stat{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+}
+.pregame-stat-val{font-size:1.15rem;font-weight:700}
+.pregame-stat-lbl{font-size:.75rem;color:var(--text-muted)}
+.pregame-level-box{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin-bottom:20px;
+}
+.pregame-level-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.pregame-level-hint{
+  font-size:.76rem;
+  color:var(--text-muted);
+  margin-top:8px;
+  text-align:left;
+}
+
+/* Gameplay Elements */
+.instructions{
+  color:var(--text-muted);
+  font-size:.88rem;
+  text-align:center;
+  max-width:500px;
+  margin-bottom:14px;
+}
+.round-meta{
+  font-size:.82rem;
+  color:var(--text-muted);
+  margin-bottom:8px;
+}
+.feedback{
+  min-height:28px;
+  font-size:1.05rem;
+  font-weight:700;
+  margin:10px 0;
+  text-align:center;
+}
+.feedback.ok{color:var(--success)}
+.feedback.bad{color:var(--danger)}
+.timer-bar{
+  width:100%;
+  max-width:380px;
+  height:6px;
+  background:var(--surface-2);
+  border-radius:99px;
+  overflow:hidden;
+  margin:10px auto;
+}
+.timer-fill{
+  height:100%;
+  background:var(--accent);
+  transition:width .06s linear;
+}
+
+/* Math & Number */
+.math-problem{
+  font-size:clamp(1.65rem,6vw,2.6rem);
+  font-weight:800;
+  margin:14px 0;
+  letter-spacing:-0.02em;
+  text-align:center;
+}
+.num-display{
+  font-size:clamp(1.7rem,6vw,2.9rem);
+  font-weight:800;
+  letter-spacing:.12em;
+  color:var(--accent);
+  margin:18px 0;
+  word-break:break-all;
+  text-align:center;
+  max-width:92vw;
+}
+.answer-input{
+  width:100%;
+  max-width:260px;
+  height:52px;
+  font-size:1.5rem;
+  font-weight:700;
+  text-align:center;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  color:var(--text);
+  padding:0 14px;
+}
+.numpad{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  width:100%;
+  max-width:260px;
+  margin-top:12px;
+}
+.numpad-btn{
+  height:48px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  font-size:1.15rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .1s;
+}
+.numpad-btn:hover{background:var(--surface-2)}
+.numpad-btn:active{transform:scale(.96)}
+.numpad-btn.confirm{background:var(--accent);color:#06121e;border-color:transparent}
+
+/* Schulte */
+.schulte-grid{
+  display:grid;
+  gap:5px;
+  margin:10px auto;
+  width:100%;
+}
+.schulte-cell{
+  aspect-ratio:1;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:8px;
+  font-size:clamp(.82rem,3vw,1.2rem);
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .1s,border-color .1s;
+}
+.schulte-cell:hover{border-color:var(--accent)}
+.schulte-cell.ok{background:var(--success-dim);border-color:var(--success);color:var(--success)}
+.schulte-cell.bad{background:var(--danger-dim);border-color:var(--danger);animation:shake .25s}
+
+/* Memory Match */
+.memory-grid{
+  display:grid;
+  gap:6px;
+  margin:10px auto;
+  width:100%;
+}
+.memory-card{
+  aspect-ratio:1;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(1.1rem,4vw,1.8rem);
+  transition:background .15s,border-color .15s;
+}
+.memory-card.flipped{background:var(--accent-dim);border-color:var(--accent)}
+.memory-card.matched{background:var(--success-dim);border-color:var(--success)}
+.memory-card .front{display:none}
+.memory-card.flipped .front,.memory-card.matched .front{display:block}
+.memory-card .back{color:var(--text-muted);font-size:.95rem;font-weight:700}
+.memory-card.flipped .back,.memory-card.matched .back{display:none}
+
+/* N-Back (1 / Double / Triple) */
+.nback-grid{
+  width:min(240px,70vw);
+  height:min(240px,70vw);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:8px;
+  margin:12px auto;
+}
+.nback-cell{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.5rem;
+  font-weight:800;
+  color:#090d16;
+  transition:background .15s,transform .15s;
+}
+.nback-cell.active{
+  background:var(--accent);
+  border-color:transparent;
+  color:#06121e;
+}
+.nback-actions{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  gap:8px;
+  margin-top:14px;
+  width:100%;
+  max-width:440px;
+}
+.nback-btn{
+  min-height:50px;
+  padding:10px 8px;
+  border-radius:12px;
+  border:2px solid var(--border-strong);
+  background:var(--surface);
+  font-weight:700;
+  font-size:.84rem;
+  cursor:pointer;
+  transition:all .12s;
+  white-space:nowrap;
+}
+.nback-key-hint{
+  font-size:.74rem;
+  color:var(--text-muted);
+  margin-top:8px;
+}
+@media(max-width:600px){
+  .nback-key-hint{display:none}
+}
+.nback-btn.pos{border-color:var(--accent);color:var(--accent)}
+.nback-btn.col{border-color:var(--warning);color:var(--warning)}
+.nback-btn.snd{border-color:var(--purple);color:var(--purple)}
+.nback-btn.hit{background:var(--success-dim)!important;border-color:var(--success)!important;color:var(--success)!important}
+.nback-btn.miss{background:var(--danger-dim)!important;border-color:var(--danger)!important;color:var(--danger)!important}
+.nback-sound-cue{
+  min-height:28px;
+  font-size:.92rem;
+  font-weight:700;
+  color:var(--purple);
+}
+
+/* Pattern */
+.pattern-grid{
+  display:grid;
+  gap:5px;
+  margin:12px auto;
+  width:100%;
+}
+.pattern-cell{
+  aspect-ratio:1;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .12s,border-color .12s;
+}
+.pattern-cell.lit{background:var(--accent);border-color:var(--accent)}
+.pattern-cell.picked{background:var(--accent-dim);border-color:var(--accent)}
+.pattern-cell.ok{background:var(--success-dim);border-color:var(--success)}
+.pattern-cell.bad{background:var(--danger-dim);border-color:var(--danger)}
+
+/* Simon Sequence */
+.seq-grid{
+  display:grid;
+  gap:8px;
+  margin:12px auto;
+  width:min(340px,88vw);
+}
+.seq-btn{
+  aspect-ratio:1;
+  border-radius:12px;
+  border:2px solid rgba(255,255,255,.15);
+  cursor:pointer;
+  opacity:.72;
+  transition:transform .1s,opacity .1s,filter .1s,border-color .1s;
+}
+.seq-btn.flash{opacity:1;filter:brightness(1.35);transform:scale(1.03);border-color:#fff}
+.seq-btn.wrong-flash{opacity:1;border-color:var(--danger);box-shadow:0 0 0 3px var(--danger)}
+.seq-btn.hint-flash{opacity:1;border-color:#fff;box-shadow:0 0 0 3px var(--success)}
+.seq-btn:active{transform:scale(.95)}
+
+/* Speed Match & Word Memory */
+.speed-cards{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  margin:14px 0;
+}
+.speed-card{
+  width:112px;
+  height:144px;
+  background:var(--surface);
+  border:2px solid var(--border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.8rem;
+}
+.speed-card.prev{
+  width:88px;
+  height:112px;
+  font-size:2rem;
+  opacity:.55;
+}
+.word-card{
+  font-size:clamp(1.8rem,6vw,2.6rem);
+  font-weight:800;
+  padding:24px 32px;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius);
+  margin:14px 0;
+  min-width:min(290px,85vw);
+  text-align:center;
+}
+.choice-row{
+  display:flex;
+  gap:12px;
+  width:100%;
+  max-width:360px;
+  margin-top:10px;
+}
+.choice-row .btn{flex:1;min-height:50px}
+
+/* Reaction */
+.reaction-pad{
+  width:min(310px,84vw);
+  height:min(260px,55vw);
+  min-height:200px;
+  border-radius:var(--radius);
+  border:1px solid var(--border-strong);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:1.2rem;
+  font-weight:700;
+  cursor:pointer;
+  user-select:none;
+  margin:14px auto;
+  transition:background .15s;
+}
+.reaction-pad.wait{background:#7f1d1d;color:#fecaca}
+.reaction-pad.go{background:#065f46;color:#a7f3d0}
+.reaction-pad.decoy{background:#78350f;color:#fde68a}
+.reaction-pad.idle{background:var(--surface);color:var(--text)}
+
+/* Cube Vision */
+.cube-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+.cube-arrow{
+  font-size:1.3rem;
+  font-weight:700;
+  color:var(--accent);
+  line-height:1;
+}
+@media (max-width:640px){
+  .cube-wrap{
+    flex-direction:column;
+    gap:10px;
+  }
+  .cube-arrow{
+    transform:rotate(90deg);
+  }
+}
+.cube-face-grid{
+  display:grid;
+  gap:4px;
+}
+.cube-tile{
+  width:clamp(34px,11vw,48px);
+  height:clamp(34px,11vw,48px);
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.18);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  color:var(--text-muted);
+}
+.cube-tile.hidden-tile{background:var(--surface-2)}
+.cube-tile.editable{cursor:pointer;background:var(--surface-2)}
+.palette-row{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:12px 0;
+  max-width:360px;
+}
+.palette-swatch{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  border:2px solid transparent;
+  cursor:pointer;
+}
+.palette-swatch.selected{border-color:#fff;transform:scale(1.08)}
+
+/* Modals & Toast */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(5,8,15,.78);
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius);
+  padding:24px;
+  width:100%;
+  max-width:440px;
+  max-height:88vh;
+  overflow-y:auto;
+}
+.modal h2{font-size:1.25rem;font-weight:700;margin-bottom:8px}
+.result-big{font-size:2.8rem;font-weight:800;color:var(--accent);text-align:center;margin:10px 0 4px}
+.result-list{margin:14px 0}
+.result-row{
+  display:flex;
+  justify-content:space-between;
+  padding:8px 0;
+  border-bottom:1px solid var(--border);
+  font-size:.9rem;
+}
+.result-row:last-child{border-bottom:none}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--surface-2);
+  border:1px solid var(--border-strong);
+  color:var(--text);
+  padding:10px 16px;
+  border-radius:10px;
+  font-size:.85rem;
+  font-weight:600;
+  z-index:3000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.hidden{display:none!important}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+@media(max-width:768px){
+  .app-container{padding:12px 14px 36px}
+  .topbar{gap:10px;padding-bottom:14px}
+  .nav-tabs{width:100%;justify-content:space-between;order:3}
+  .nav-tab{flex:1;padding:8px 6px;font-size:.8rem;text-align:center}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .games-grid{grid-template-columns:1fr}
+  .session-list{grid-template-columns:1fr}
+  .game-hud{padding:10px 12px}
+  .game-hud-stats{gap:12px}
+  .hud-val{font-size:.92rem}
+}
+</style>
+</head>
+<body>
+
+<div class="app-container" id="mainApp">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <span class="brand-name">MindTRAINER</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Navegación principal">
+      <button type="button" class="nav-tab active" data-section="games" onclick="showSection('games')">Juegos</button>
+      <button type="button" class="nav-tab" data-section="session" onclick="showSection('session')">Sesión</button>
+      <button type="button" class="nav-tab" data-section="stats" onclick="showSection('stats')">Progreso</button>
+      <button type="button" class="nav-tab" data-section="history" onclick="showSection('history')">Historial</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openSessionOrStart()">Sesión Completa</button>
+    </div>
+  </header>
+
+  <section class="hero-strip">
+    <div class="hero-copy">
+      <h1>Entrenamiento cognitivo progresivo</h1>
+      <p>Empieza en nivel 1 o en cualquier nivel desbloqueado. Niveles ilimitados hasta perder tus 3 vidas.</p>
+    </div>
+    <div class="data-bar">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="exportData()">Exportar JSON</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+      <button type="button" class="btn btn-danger btn-sm" onclick="askResetData()">Reiniciar</button>
+    </div>
+  </section>
+
+  <!-- JUEGOS -->
+  <main id="sectionGames" class="section">
+    <div class="filter-row">
+      <div class="cat-filters" id="catFilters" role="tablist" aria-label="Filtrar por categoría"></div>
+      <span class="game-meta tabular" id="unlockedSummary"></span>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </main>
+
+  <!-- SESIÓN -->
+  <section id="sectionSession" class="section hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Configurar sesión de entrenamiento</h2>
+          <p class="panel-sub">Elige qué juegos incluir y desde qué nivel desbloqueado empezar cada uno.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="setAllSessionLevels('min')">Todos Nv.1</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="setAllSessionLevels('max')">Todos Nv. máx</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="startConfiguredSession()" id="sessionStartTopBtn">Comenzar Sesión</button>
+        </div>
+      </div>
+
+      <div class="session-list" id="sessionConfigList"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn btn-primary" onclick="startConfiguredSession()" id="sessionStartBtn">Comenzar Sesión</button>
+      </div>
+
+      <div id="sessionResults" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESO -->
+  <section id="sectionStats" class="section hidden">
+    <div class="stats-grid" id="overallStats"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Progreso de Sesiones</h2>
+          <p class="panel-sub" id="sessionChartMeta">Puntaje total de sesiones completas</p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="sessionsChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Progreso por Juego</h2>
+          <p class="panel-sub" id="gameChartMeta">Últimas partidas del juego seleccionado</p>
+        </div>
+      </div>
+      <div class="chart-tabs" id="chartTabs"></div>
+      <div class="chart-wrap">
+        <canvas id="progressChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel" id="achievementsPanel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Logros y Medallas</h2>
+          <p class="panel-sub" id="achSummaryText">Desbloquea medallas superando hitos cognitivos</p>
+        </div>
+        <div class="game-meta tabular" id="achStreakSummary"></div>
+      </div>
+      <div class="ach-overall-bar"><div class="ach-overall-fill" id="achOverallFill" style="width:0%"></div></div>
+      <div class="chart-tabs" id="achFilters" role="tablist" aria-label="Filtrar logros"></div>
+      <div class="ach-grid" id="achievementsGrid"></div>
+    </div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="sectionHistory" class="section hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Historial de sesiones y partidas</h2>
+          <p class="panel-sub tabular" id="storageUsageInfo">Almacenamiento compacto en LocalStorage</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="compactHistoryStorage()">Compactar historial</button>
+      </div>
+      <div class="history-toolbar">
+        <div class="chart-tabs" id="historyTypeFilters" style="margin-bottom:0">
+          <button type="button" class="chart-tab active" data-htype="all" onclick="setHistoryTypeFilter('all')">Todo</button>
+          <button type="button" class="chart-tab" data-htype="session" onclick="setHistoryTypeFilter('session')">Sesiones</button>
+          <button type="button" class="chart-tab" data-htype="game" onclick="setHistoryTypeFilter('game')">Partidas</button>
+        </div>
+        <select class="history-select" id="historyGameFilter" aria-label="Filtrar historial por juego" onchange="setHistoryGameFilter(this.value)"></select>
+      </div>
+      <div id="historyList"></div>
+      <div id="historyMoreWrap" style="text-align:center;margin-top:12px"></div>
+    </div>
+  </section>
+</div>
+
+<!-- PANTALLA DE JUEGO -->
+<div class="game-screen" id="gameScreen" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+  <div class="game-hud">
+    <div class="game-hud-left">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="exitGame()">← Salir</button>
+      <h2 class="game-hud-title" id="gameTitle">Juego</h2>
+    </div>
+    <div class="game-hud-stats">
+      <div class="hud-item">
+        <div class="hud-label">Nivel</div>
+        <div class="hud-val tabular" id="gameLevel">1</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Mult.</div>
+        <div class="hud-val tabular" id="gameMult" style="color:var(--accent)">×1.0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Vidas</div>
+        <div class="hud-val hud-lives" id="gameLives" aria-label="Vidas restantes">♥♥♥</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Puntos</div>
+        <div class="hud-val tabular" id="gameScore">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Tiempo</div>
+        <div class="hud-val tabular" id="gameTime">0:00</div>
+      </div>
+    </div>
+  </div>
+  <div class="game-stage" id="gameBody"></div>
+</div>
+
+<!-- MODAL DE RESULTADO -->
+<div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal">
+    <h2 id="resultTitle">Resultado</h2>
+    <div id="resultContent"></div>
+    <div class="modal-actions" id="resultActions"></div>
+  </div>
+</div>
+
+<!-- MODAL DE REINICIO -->
+<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h2 id="confirmTitle">Reiniciar progreso</h2>
+    <p style="color:var(--text-muted);font-size:.9rem">Se borrarán todos los niveles desbloqueados, récords e historial guardados en este navegador. ¿Deseas continuar?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">Cancelar</button>
+      <button type="button" class="btn btn-danger" onclick="confirmResetData()">Sí, reiniciar todo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ==================== CONSTANTS & CATALOG ====================
+const STORAGE_KEY = 'mindtrainer_data';
+const MAX_SAFE_LEVEL = 999999;
+const INITIAL_LIVES = 3;
+
+const GAMES = [
+  {id:'math',      name:'MathBlitz',     icon:'🔢', desc:'Cálculo mental progresivo: de sumas simples a operaciones combinadas y multiplicaciones rápidas.', cat:'Cálculo'},
+  {id:'schulte',   name:'Schulte Grid',  icon:'🔲', desc:'Encuentra los números en orden ascendente o descendente con tableros crecientes.', cat:'Atención'},
+  {id:'memory',    name:'Memory Match',  icon:'🃏', desc:'Memoriza y empareja todas las cartas del tablero antes de agotar errores.', cat:'Memoria'},
+  {id:'nback',     name:'1 N-Back',      icon:'🧠', desc:'Recuerda la posición N pasos atrás. Sin límite de N ni de nivel.', cat:'N-Back'},
+  {id:'doubleback',name:'Double N-Back', icon:'⚡', desc:'Posición + sonido/letra simultáneos N pasos atrás con dificultad creciente.', cat:'N-Back'},
+  {id:'triback',   name:'Triple N-Back', icon:'🌈', desc:'Posición + color + sonido/letra N pasos atrás con progresión ilimitada.', cat:'N-Back'},
+  {id:'numem',     name:'Number Memory', icon:'🔢', desc:'Memoriza cifras cada vez más largas con tiempo suficiente para leerlas.', cat:'Memoria'},
+  {id:'pattern',   name:'Pattern Recall',icon:'🟦', desc:'Observa la cuadrícula iluminada y reproduce patrones cada vez mayores.', cat:'Espacial'},
+  {id:'sequence',  name:'Simon Says',    icon:'🎵', desc:'Repite secuencias crecientes en tableros de 4, 6, 9, 12 y hasta 16 colores.', cat:'Secuencia'},
+  {id:'speed',     name:'Speed Match',   icon:'⏱️', desc:'Decide al instante si el símbolo actual es igual al anterior.', cat:'Velocidad'},
+  {id:'reaction',  name:'Reaction Time', icon:'🎯', desc:'Toca al aparecer el verde y evita las trampas en niveles altos.', cat:'Reflejos'},
+  {id:'wordmem',   name:'Word Memory',   icon:'📝', desc:'Indica si cada palabra ya apareció antes o es nueva.', cat:'Verbal'},
+  {id:'cube',      name:'Cube Vision',   icon:'🧊', desc:'Memoriza la cara de colores, luego rótala mentalmente y píntala de memoria.', cat:'Espacial'}
+];
+
+const NBACK_LETTERS = ['A','C','H','K','L','Q','R','T','Z','B','M','P'];
+const NBACK_TONES = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 587.3, 659.3, 698.5, 784.0];
+const TRI_COLORS = ['#ef4444','#22c55e','#3b82f6','#f59e0b','#a855f7','#06b6d4','#f97316','#ec4899','#14b8a6','#eab308','#6366f1','#f43f5e'];
+
+const GAME_INDEX_MAP = Object.fromEntries(GAMES.map((g, i) => [g.id, i]));
+const HISTORY_LIMIT_PER_GAME = 80;
+const SESSION_LIMIT = 100;
+
+// ==================== STATE ====================
+let DB = null;
+let currentGame = null;
+let gameTimer = null;
+let activeTimeouts = [];
+let activeIntervals = [];
+let gameStartTime = 0;
+let gameState = {};
+let activeCategory = 'Todos';
+let activeChartGameId = GAMES[0].id;
+let activeAchFilter = 'Todos';
+let historyTypeFilter = 'all';
+let historyGameFilter = 'all';
+let historyLimit = 25;
+let expandedSessionIds = new Set();
+let isSession = false;
+let sessionQueue = [];
+let sessionResults = [];
+let sessionConfig = {};
+let lastSavedPayload = '';
+let saveDebounceTimer = null;
+
+// ==================== SCORING MULTIPLIER & ACHIEVEMENTS ====================
+function getLevelScoreMultiplier(level, startLevel = 1){
+  const lv = Math.max(1, Number(level) || 1);
+  const startLv = Math.max(1, Math.min(lv, Number(startLevel) || 1));
+  const levelCurve = 1 + (lv - 1) * 0.45 + Math.pow(Math.max(0, lv - 1), 1.45) * 0.16;
+  const startBonus = 1 + Math.max(0, startLv - 1) * 0.06;
+  return Number((levelCurve * startBonus).toFixed(2));
+}
+
+function getDBMetrics(db){
+  let totalPlays = 0;
+  let totalBest = 0;
+  let maxAnyLevel = 1;
+  let sumLevels = 0;
+  let maxAnyBestScore = 0;
+  let playedGamesCount = 0;
+  GAMES.forEach(g => {
+    const rec = db.games[g.id];
+    totalPlays += rec.totalPlays;
+    totalBest += rec.bestScore;
+    sumLevels += rec.maxLevelReached;
+    if(rec.maxLevelReached > maxAnyLevel) maxAnyLevel = rec.maxLevelReached;
+    if(rec.bestScore > maxAnyBestScore) maxAnyBestScore = rec.bestScore;
+    if(rec.totalPlays > 0) playedGamesCount++;
+  });
+  const maxNBackLv = Math.max(
+    db.games.nback.maxLevelReached,
+    db.games.doubleback.maxLevelReached,
+    db.games.triback.maxLevelReached
+  );
+  const maxSessionGames = db.sessions.reduce((m, s) => Math.max(m, (s.results || []).length), 0);
+  return {
+    totalPlays,
+    totalBest,
+    maxAnyLevel,
+    sumLevels,
+    maxAnyBestScore,
+    playedGamesCount,
+    maxNBackLv,
+    maxSessionGames,
+    sessionsCount: db.sessions.length,
+    bestMathStreak: db.stats.bestMathStreak || 0,
+    bestWordStreak: db.stats.bestWordStreak || 0,
+    bestReactionMs: db.stats.bestReactionMs || 0,
+    perfectNBackBlocks: db.stats.perfectNBackBlocks || 0,
+    dailyStreak: db.stats.dailyStreak || 0,
+    totalRounds: db.stats.totalRounds || 0,
+    totalPlayTime: db.stats.totalPlayTime || 0,
+    tribackLv: db.games.triback.maxLevelReached,
+    numemLv: db.games.numem.maxLevelReached,
+    simonLv: db.games.sequence.maxLevelReached,
+    cubeLv: db.games.cube.maxLevelReached,
+    schulteLv: db.games.schulte.maxLevelReached,
+    memoryLv: db.games.memory.maxLevelReached,
+    patternLv: db.games.pattern.maxLevelReached
+  };
+}
+
+const ACHIEVEMENTS = [
+  // Constancia y Sesiones
+  {id:'first_step',   title:'Primer Paso',          desc:'Completa tu primera partida en cualquier juego.',          icon:'🥉', cat:'Constancia', tier:'Bronce',  target:1,    val:m=>m.totalPlays},
+  {id:'all_rounder',  title:'Mente Versátil',       desc:'Juega al menos 1 partida en los 13 juegos.',               icon:'🧭', cat:'Constancia', tier:'Plata',   target:13,   val:m=>m.playedGamesCount},
+  {id:'session_1',    title:'Sesión Inicial',       desc:'Completa tu primera sesión de entrenamiento.',             icon:'🎯', cat:'Constancia', tier:'Bronce',  target:1,    val:m=>m.sessionsCount},
+  {id:'session_5',    title:'Rutina Sólida',        desc:'Completa 5 sesiones de entrenamiento.',                    icon:'📅', cat:'Constancia', tier:'Plata',   target:5,    val:m=>m.sessionsCount},
+  {id:'session_15',   title:'Disciplina Mental',    desc:'Completa 15 sesiones de entrenamiento.',                   icon:'🏛️', cat:'Constancia', tier:'Oro',     target:15,   val:m=>m.sessionsCount},
+  {id:'session_full', title:'Maratón Completo',     desc:'Completa una sesión incluyendo los 13 juegos.',            icon:'🏅', cat:'Constancia', tier:'Oro',     target:13,   val:m=>m.maxSessionGames},
+  {id:'plays_25',     title:'En Ritmo',             desc:'Acumula 25 partidas completadas.',                         icon:'⚡', cat:'Constancia', tier:'Bronce',  target:25,   val:m=>m.totalPlays},
+  {id:'plays_100',    title:'Centenario',           desc:'Acumula 100 partidas completadas.',                        icon:'💯', cat:'Constancia', tier:'Plata',   target:100,  val:m=>m.totalPlays},
+  {id:'plays_250',    title:'Veterano Cognitivo',   desc:'Acumula 250 partidas completadas.',                        icon:'🎖️', cat:'Constancia', tier:'Oro',     target:250,  val:m=>m.totalPlays},
+  {id:'daily_3',      title:'Hábito de 3 Días',     desc:'Entrena 3 días consecutivos.',                             icon:'🔥', cat:'Constancia', tier:'Bronce',  target:3,    val:m=>m.dailyStreak},
+  {id:'daily_7',      title:'Semana Imparable',     desc:'Entrena 7 días consecutivos.',                             icon:'🌟', cat:'Constancia', tier:'Oro',     target:7,    val:m=>m.dailyStreak},
+
+  // Niveles
+  {id:'lv_5',         title:'Calentamiento',        desc:'Alcanza el nivel 5 en cualquier juego.',                   icon:'📈', cat:'Niveles',    tier:'Bronce',  target:5,    val:m=>m.maxAnyLevel},
+  {id:'lv_10',        title:'Doble Dígito',         desc:'Alcanza el nivel 10 en cualquier juego.',                  icon:'🔟', cat:'Niveles',    tier:'Bronce',  target:10,   val:m=>m.maxAnyLevel},
+  {id:'lv_25',        title:'Nivel Élite',          desc:'Alcanza el nivel 25 en cualquier juego.',                  icon:'🥈', cat:'Niveles',    tier:'Plata',   target:25,   val:m=>m.maxAnyLevel},
+  {id:'lv_50',        title:'Maestro Nivel 50',     desc:'Alcanza el nivel 50 en cualquier juego.',                  icon:'🥇', cat:'Niveles',    tier:'Oro',     target:50,   val:m=>m.maxAnyLevel},
+  {id:'lv_75',        title:'Sin Límites',          desc:'Alcanza el nivel 75 en cualquier juego.',                  icon:'💠', cat:'Niveles',    tier:'Platino', target:75,   val:m=>m.maxAnyLevel},
+  {id:'lv_100',       title:'Leyenda 100',          desc:'Alcanza el nivel 100 en cualquier juego.',                 icon:'👑', cat:'Niveles',    tier:'Platino', target:100,  val:m=>m.maxAnyLevel},
+  {id:'sum_lv_50',    title:'Ascenso Global',       desc:'Suma 50 niveles máximos entre todos los juegos.',          icon:'📊', cat:'Niveles',    tier:'Bronce',  target:50,   val:m=>m.sumLevels},
+  {id:'sum_lv_150',   title:'Dominio Amplio',       desc:'Suma 150 niveles máximos entre todos los juegos.',         icon:'🚀', cat:'Niveles',    tier:'Plata',   target:150,  val:m=>m.sumLevels},
+  {id:'sum_lv_300',   title:'Mente Suprema',        desc:'Suma 300 niveles máximos entre todos los juegos.',         icon:'💎', cat:'Niveles',    tier:'Platino', target:300,  val:m=>m.sumLevels},
+
+  // Maestría y Hitos Específicos
+  {id:'math_streak_15', title:'Calculadora Ágil',   desc:'Logra una racha de 15 aciertos en MathBlitz.',             icon:'➕', cat:'Maestría',   tier:'Bronce',  target:15,   val:m=>m.bestMathStreak},
+  {id:'math_streak_50', title:'Racha de 50',        desc:'Logra una racha de 50 aciertos seguidos en MathBlitz.',    icon:'🔥', cat:'Maestría',   tier:'Oro',     target:50,   val:m=>m.bestMathStreak},
+  {id:'math_streak_100',title:'Calculadora Humana', desc:'Logra una racha de 100 aciertos seguidos en MathBlitz.',   icon:'🧮', cat:'Maestría',   tier:'Platino', target:100,  val:m=>m.bestMathStreak},
+  {id:'nback_n5',     title:'Memoria de Trabajo N=5',desc:'Alcanza nivel 9 (N=5) en cualquier modo N-Back.',         icon:'🧠', cat:'Maestría',   tier:'Plata',   target:9,    val:m=>m.maxNBackLv},
+  {id:'triback_lv15', title:'Triple Enfoque',       desc:'Alcanza nivel 15 en Triple N-Back.',                       icon:'🌈', cat:'Maestría',   tier:'Oro',     target:15,   val:m=>m.tribackLv},
+  {id:'nback_perfect',title:'Bloque Perfecto',      desc:'Completa 5 bloques N-Back con 100% de precisión.',         icon:'✨', cat:'Maestría',   tier:'Plata',   target:5,    val:m=>m.perfectNBackBlocks},
+  {id:'numem_15',     title:'Mente Fotográfica',    desc:'Alcanza nivel 13 (14+ dígitos) en Number Memory.',         icon:'🔢', cat:'Maestría',   tier:'Plata',   target:13,   val:m=>m.numemLv},
+  {id:'simon_16',     title:'Sinfonía de 16',       desc:'Desbloquea el tablero de 16 colores (Nv. 19) en Simon.',   icon:'🎵', cat:'Maestría',   tier:'Oro',     target:19,   val:m=>m.simonLv},
+  {id:'cube_5x5',     title:'Visión Espacial 5×5',  desc:'Alcanza nivel 31 (cubo 5×5) en Cube Vision.',              icon:'🧊', cat:'Maestría',   tier:'Oro',     target:31,   val:m=>m.cubeLv},
+  {id:'schulte_8x8',  title:'Ojo de Halcón',        desc:'Alcanza nivel 25 (cuadrícula 8×8) en Schulte Grid.',       icon:'🦅', cat:'Maestría',   tier:'Oro',     target:25,   val:m=>m.schulteLv},
+  {id:'reaction_fast',title:'Reflejo Relámpago',    desc:'Logra un tiempo de reacción válido ≤ 220 ms.',             icon:'⚡', cat:'Maestría',   tier:'Plata',   target:1,    val:m=>(m.bestReactionMs > 0 && m.bestReactionMs <= 220 ? 1 : 0)},
+  {id:'score_25k',    title:'Veinticinco Mil',      desc:'Supera 25,000 puntos en una sola partida.',                icon:'🏆', cat:'Maestría',   tier:'Oro',     target:25000,val:m=>m.maxAnyBestScore}
+];
+
+function evaluateAchievements(notify = false){
+  if(!DB) return [];
+  const m = getDBMetrics(DB);
+  const newlyUnlocked = [];
+  const now = Date.now();
+  ACHIEVEMENTS.forEach(a => {
+    if(!DB.achievements[a.id] && a.val(m) >= a.target){
+      DB.achievements[a.id] = now;
+      newlyUnlocked.push(a);
+    }
+  });
+  if(newlyUnlocked.length){
+    if(currentGame && gameState && Array.isArray(gameState.newAchievements)){
+      newlyUnlocked.forEach(a => {
+        if(!gameState.newAchievements.some(x => x.id === a.id)){
+          gameState.newAchievements.push(a);
+        }
+      });
+    }
+    if(notify){
+      const first = newlyUnlocked[0];
+      const extra = newlyUnlocked.length > 1 ? ` (+${newlyUnlocked.length - 1})` : '';
+      showToast(`🏅 Logro: ${first.title}${extra}`);
+    }
+    scheduleSaveDB();
+  }
+  return newlyUnlocked;
+}
+
+// ==================== COMPACT PERSISTENCE & MIGRATION (v4) ====================
+function clampInt(val, min, max, fallback){
+  const n = Number(val);
+  if(!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function getLocalDateKey(ts = Date.now()){
+  const d = new Date(ts);
+  const y = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const da = String(d.getDate()).padStart(2, '0');
+  return `${y}-${mo}-${da}`;
+}
+
+function trimHistorySmart(history, limit = HISTORY_LIMIT_PER_GAME){
+  if(!Array.isArray(history) || history.length <= limit) return Array.isArray(history) ? history : [];
+  const recentCount = Math.max(1, limit - 3);
+  const recent = history.slice(-recentCount);
+  const recentSet = new Set(recent);
+  const topOld = history
+    .filter(x => !recentSet.has(x))
+    .sort((a, b) => (b.score || 0) - (a.score || 0))
+    .slice(0, limit - recent.length);
+  return [...topOld, ...recent].sort((a, b) => a.date - b.date);
+}
+
+function trimSessionsSmart(sessions, limit = SESSION_LIMIT){
+  if(!Array.isArray(sessions) || sessions.length <= limit) return Array.isArray(sessions) ? sessions : [];
+  const recentCount = Math.max(1, limit - 3);
+  const recent = sessions.slice(-recentCount);
+  const recentSet = new Set(recent);
+  const topOld = sessions
+    .filter(x => !recentSet.has(x))
+    .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))
+    .slice(0, limit - recent.length);
+  return [...topOld, ...recent].sort((a, b) => a.date - b.date);
+}
+
+function normalizeDB(raw){
+  const data = (raw && typeof raw === 'object') ? raw : {};
+  const isV4 = data.v === 4;
+  const stRaw = Array.isArray(data.st) ? data.st : null;
+  const stObj = (data.stats && typeof data.stats === 'object') ? data.stats : {};
+
+  const out = {
+    version: 4,
+    created: isV4
+      ? (typeof data.c === 'number' ? data.c * 1000 : Date.now())
+      : (typeof data.created === 'number' ? data.created : Date.now()),
+    stats: {
+      bestMathStreak: Math.max(0, Math.round(Number(stRaw ? stRaw[0] : stObj.bestMathStreak) || 0)),
+      bestWordStreak: Math.max(0, Math.round(Number(stRaw ? stRaw[1] : stObj.bestWordStreak) || 0)),
+      bestReactionMs: Math.max(0, Math.round(Number(stRaw ? stRaw[2] : stObj.bestReactionMs) || 0)),
+      perfectNBackBlocks: Math.max(0, Math.round(Number(stRaw ? stRaw[3] : stObj.perfectNBackBlocks) || 0)),
+      totalRounds: Math.max(0, Math.round(Number(stRaw ? stRaw[4] : stObj.totalRounds) || 0)),
+      totalPlayTime: Math.max(0, Math.round(Number(stRaw ? stRaw[5] : stObj.totalPlayTime) || 0)),
+      dailyStreak: Math.max(0, Math.round(Number(stRaw ? stRaw[6] : stObj.dailyStreak) || 0)),
+      lastPlayDay: String((stRaw ? stRaw[7] : stObj.lastPlayDay) || ''),
+      playedDays: Array.isArray(stRaw ? stRaw[8] : stObj.playedDays)
+        ? (stRaw ? stRaw[8] : stObj.playedDays).slice(-60).map(String)
+        : []
+    },
+    achievements: {},
+    games: {},
+    sessions: [],
+    sessionPrefs: {}
+  };
+
+  // Achievements
+  const rawAch = isV4 ? data.a : data.achievements;
+  if(rawAch && typeof rawAch === 'object'){
+    Object.keys(rawAch).forEach(k => {
+      const ts = Number(rawAch[k]);
+      if(Number.isFinite(ts) && ts > 0){
+        out.achievements[k] = isV4 ? ts * 1000 : ts;
+      }
+    });
+  }
+
+  // Games
+  const oldGames = isV4
+    ? ((data.g && typeof data.g === 'object') ? data.g : {})
+    : ((data.games && typeof data.games === 'object') ? data.games : {});
+
+  GAMES.forEach(g => {
+    const src = oldGames[g.id] || {};
+    const unlocked = clampInt(
+      isV4 ? (src.m ?? 1) : (src.maxLevelReached ?? src.level ?? 1),
+      1, MAX_SAFE_LEVEL, 1
+    );
+    const startLv = clampInt(
+      isV4 ? (src.s ?? 1) : (src.startLevel ?? 1),
+      1, unlocked, 1
+    );
+    const rawHist = isV4
+      ? (Array.isArray(src.h) ? src.h : [])
+      : (Array.isArray(src.history) ? src.history : []);
+
+    const normHist = rawHist.map(item => {
+      if(Array.isArray(item)){
+        return {
+          date: (Number(item[0]) || 0) * 1000,
+          score: Math.max(0, Math.round(Number(item[1]) || 0)),
+          level: clampInt(item[2], 1, MAX_SAFE_LEVEL, 1),
+          time: Math.max(0, Math.round(Number(item[3]) || 0)),
+          startLevel: clampInt(item[4], 1, MAX_SAFE_LEVEL, 1),
+          rounds: Math.max(0, Math.round(Number(item[5]) || 0)),
+          streak: Math.max(0, Math.round(Number(item[6]) || 0)),
+          mode: item[7] === 1 ? 'session' : 'practice'
+        };
+      }
+      return {
+        date: Number(item?.date) || Date.now(),
+        score: Math.max(0, Math.round(Number(item?.score) || 0)),
+        level: clampInt(item?.level, 1, MAX_SAFE_LEVEL, 1),
+        time: Math.max(0, Math.round(Number(item?.time) || 0)),
+        startLevel: clampInt(item?.startLevel, 1, MAX_SAFE_LEVEL, 1),
+        rounds: Math.max(0, Math.round(Number(item?.rounds) || 0)),
+        streak: Math.max(0, Math.round(Number(item?.streak) || 0)),
+        mode: item?.mode === 'session' ? 'session' : 'practice'
+      };
+    });
+
+    out.games[g.id] = {
+      maxLevelReached: unlocked,
+      startLevel: startLv,
+      bestScore: Math.max(0, Math.round(Number(isV4 ? src.b : src.bestScore) || 0)),
+      totalPlays: Math.max(0, Math.round(Number(isV4 ? src.p : src.totalPlays) || 0)),
+      bestStreak: Math.max(0, Math.round(Number(isV4 ? src.k : src.bestStreak) || 0)),
+      history: trimHistorySmart(normHist, HISTORY_LIMIT_PER_GAME)
+    };
+  });
+
+  // Sessions
+  const rawSessions = isV4
+    ? (Array.isArray(data.sn) ? data.sn : [])
+    : (Array.isArray(data.sessions) ? data.sessions : []);
+
+  out.sessions = trimSessionsSmart(rawSessions.map(s => {
+    if(Array.isArray(s)){
+      const resArr = Array.isArray(s[3]) ? s[3] : [];
+      return {
+        date: (Number(s[0]) || 0) * 1000,
+        totalScore: Math.max(0, Math.round(Number(s[1]) || 0)),
+        duration: Math.max(0, Math.round(Number(s[2]) || 0)),
+        results: resArr.map(r => {
+          const gid = typeof r[0] === 'number' ? (GAMES[r[0]] ? GAMES[r[0]].id : 'math') : String(r[0] || 'math');
+          return {
+            id: gid,
+            score: Math.max(0, Math.round(Number(r[1]) || 0)),
+            level: clampInt(r[2], 1, MAX_SAFE_LEVEL, 1),
+            startLevel: clampInt(r[3], 1, MAX_SAFE_LEVEL, 1),
+            rounds: Math.max(0, Math.round(Number(r[4]) || 0))
+          };
+        })
+      };
+    }
+    return {
+      date: Number(s?.date) || Date.now(),
+      totalScore: Math.max(0, Math.round(Number(s?.totalScore) || 0)),
+      duration: Math.max(0, Math.round(Number(s?.duration) || 0)),
+      results: Array.isArray(s?.results) ? s.results.map(r => ({
+        id: String(r?.id || 'math'),
+        score: Math.max(0, Math.round(Number(r?.score) || 0)),
+        level: clampInt(r?.level, 1, MAX_SAFE_LEVEL, 1),
+        startLevel: clampInt(r?.startLevel, 1, MAX_SAFE_LEVEL, 1),
+        rounds: Math.max(0, Math.round(Number(r?.rounds) || 0))
+      })) : []
+    };
+  }), SESSION_LIMIT);
+
+  // Session preferences
+  const rawPrefs = isV4
+    ? ((data.sp && typeof data.sp === 'object') ? data.sp : {})
+    : ((data.sessionPrefs && typeof data.sessionPrefs === 'object') ? data.sessionPrefs : {});
+  GAMES.forEach(g => {
+    const p = rawPrefs[g.id];
+    const maxLv = out.games[g.id].maxLevelReached;
+    if(Array.isArray(p)){
+      out.sessionPrefs[g.id] = {
+        enabled: p[0] !== 0,
+        startLevel: clampInt(p[1], 1, maxLv, out.games[g.id].startLevel)
+      };
+    }else if(p && typeof p === 'object'){
+      out.sessionPrefs[g.id] = {
+        enabled: p.enabled !== false,
+        startLevel: clampInt(p.startLevel ?? out.games[g.id].startLevel, 1, maxLv, 1)
+      };
+    }else{
+      out.sessionPrefs[g.id] = {
+        enabled: true,
+        startLevel: out.games[g.id].startLevel
+      };
+    }
+  });
+
+  // Backfill stats safely when migrating legacy data
+  if(out.games.math.bestStreak > out.stats.bestMathStreak){
+    out.stats.bestMathStreak = out.games.math.bestStreak;
+  }
+
+  return out;
+}
+
+function serializeDBCompact(db){
+  const gOut = {};
+  GAMES.forEach(g => {
+    const rec = db.games[g.id];
+    gOut[g.id] = {
+      m: rec.maxLevelReached,
+      s: rec.startLevel,
+      b: rec.bestScore,
+      p: rec.totalPlays,
+      k: rec.bestStreak || 0,
+      h: rec.history.map(x => [
+        Math.round((x.date || 0) / 1000),
+        x.score || 0,
+        x.level || 1,
+        x.time || 0,
+        x.startLevel || 1,
+        x.rounds || 0,
+        x.streak || 0,
+        x.mode === 'session' ? 1 : 0
+      ])
+    };
+  });
+
+  const aOut = {};
+  Object.keys(db.achievements || {}).forEach(k => {
+    aOut[k] = Math.round((db.achievements[k] || 0) / 1000);
+  });
+
+  const spOut = {};
+  GAMES.forEach(g => {
+    const pref = db.sessionPrefs[g.id] || {enabled:true, startLevel:1};
+    spOut[g.id] = [pref.enabled !== false ? 1 : 0, pref.startLevel || 1];
+  });
+
+  return {
+    v: 4,
+    c: Math.round((db.created || Date.now()) / 1000),
+    st: [
+      db.stats.bestMathStreak || 0,
+      db.stats.bestWordStreak || 0,
+      db.stats.bestReactionMs || 0,
+      db.stats.perfectNBackBlocks || 0,
+      db.stats.totalRounds || 0,
+      db.stats.totalPlayTime || 0,
+      db.stats.dailyStreak || 0,
+      db.stats.lastPlayDay || '',
+      (db.stats.playedDays || []).slice(-60)
+    ],
+    a: aOut,
+    g: gOut,
+    sn: (db.sessions || []).map(s => [
+      Math.round((s.date || 0) / 1000),
+      s.totalScore || 0,
+      s.duration || 0,
+      (s.results || []).map(r => [
+        GAME_INDEX_MAP[r.id] !== undefined ? GAME_INDEX_MAP[r.id] : r.id,
+        r.score || 0,
+        r.level || 1,
+        r.startLevel || 1,
+        r.rounds || 0
+      ])
+    ]),
+    sp: spOut
+  };
+}
+
+function getStorageUsageBytes(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY) || '';
+    return raw.length;
+  }catch(e){
+    return 0;
+  }
+}
+
+function formatBytes(bytes){
+  if(bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function loadDB(){
+  let parsed = {};
+  let hadRaw = false;
+  try {
+    const str = localStorage.getItem(STORAGE_KEY);
+    if(str){
+      hadRaw = true;
+      parsed = JSON.parse(str);
+    }
+  } catch(e){
+    parsed = {};
+  }
+  DB = normalizeDB(parsed);
+  GAMES.forEach(g => {
+    const pref = DB.sessionPrefs[g.id] || {};
+    const maxLv = DB.games[g.id].maxLevelReached;
+    sessionConfig[g.id] = {
+      enabled: pref.enabled !== false,
+      startLevel: clampInt(pref.startLevel ?? DB.games[g.id].startLevel, 1, maxLv, 1)
+    };
+  });
+  evaluateAchievements(false);
+  saveDB(!hadRaw || parsed.v !== 4);
+}
+
+function scheduleSaveDB(){
+  if(saveDebounceTimer) clearTimeout(saveDebounceTimer);
+  saveDebounceTimer = setTimeout(() => {
+    saveDebounceTimer = null;
+    saveDB(false);
+  }, 240);
+}
+
+function saveDB(force = false){
+  if(!DB) return;
+  if(saveDebounceTimer){
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = null;
+  }
+  GAMES.forEach(g => {
+    if(sessionConfig[g.id]){
+      const maxLv = DB.games[g.id].maxLevelReached;
+      sessionConfig[g.id].startLevel = clampInt(sessionConfig[g.id].startLevel, 1, maxLv, 1);
+      DB.sessionPrefs[g.id] = {
+        enabled: !!sessionConfig[g.id].enabled,
+        startLevel: sessionConfig[g.id].startLevel
+      };
+    }
+  });
+  const payload = JSON.stringify(serializeDBCompact(DB));
+  if(!force && payload === lastSavedPayload) return;
+  try{
+    localStorage.setItem(STORAGE_KEY, payload);
+    lastSavedPayload = payload;
+  }catch(e){
+    // QuotaExceededError fallback: compact aggressively and retry
+    try{
+      GAMES.forEach(g => {
+        DB.games[g.id].history = trimHistorySmart(DB.games[g.id].history, 25);
+      });
+      DB.sessions = trimSessionsSmart(DB.sessions, 35);
+      const shrunk = JSON.stringify(serializeDBCompact(DB));
+      localStorage.setItem(STORAGE_KEY, shrunk);
+      lastSavedPayload = shrunk;
+    }catch(_err){}
+  }
+}
+
+function compactHistoryStorage(){
+  if(!DB) return;
+  const before = getStorageUsageBytes();
+  GAMES.forEach(g => {
+    DB.games[g.id].history = trimHistorySmart(DB.games[g.id].history, 20);
+  });
+  DB.sessions = trimSessionsSmart(DB.sessions, 30);
+  saveDB(true);
+  const after = getStorageUsageBytes();
+  renderAll();
+  showToast(`Historial compactado (${formatBytes(before)} → ${formatBytes(after)})`);
+}
+
+function updateDailyActivityStats(ts = Date.now()){
+  const today = getLocalDateKey(ts);
+  const last = DB.stats.lastPlayDay;
+  if(last !== today){
+    if(last){
+      const prevDate = new Date(last + 'T00:00:00');
+      const curDate = new Date(today + 'T00:00:00');
+      const diffDays = Math.round((curDate.getTime() - prevDate.getTime()) / 86400000);
+      DB.stats.dailyStreak = diffDays === 1 ? (DB.stats.dailyStreak || 0) + 1 : 1;
+    }else{
+      DB.stats.dailyStreak = 1;
+    }
+    DB.stats.lastPlayDay = today;
+  }else if(!DB.stats.dailyStreak){
+    DB.stats.dailyStreak = 1;
+  }
+  if(!DB.stats.playedDays.includes(today)){
+    DB.stats.playedDays.push(today);
+    if(DB.stats.playedDays.length > 60) DB.stats.playedDays = DB.stats.playedDays.slice(-60);
+  }
+}
+
+function setGameStartLevel(gameId, level){
+  const rec = DB.games[gameId];
+  if(!rec) return 1;
+  const clamped = clampInt(level, 1, rec.maxLevelReached, 1);
+  rec.startLevel = clamped;
+  if(sessionConfig[gameId]){
+    sessionConfig[gameId].startLevel = clampInt(sessionConfig[gameId].startLevel, 1, rec.maxLevelReached, 1);
+  }
+  saveDB();
+  return clamped;
+}
+
+function setSessionStartLevel(gameId, level){
+  const rec = DB.games[gameId];
+  if(!rec || !sessionConfig[gameId]) return 1;
+  const clamped = clampInt(level, 1, rec.maxLevelReached, 1);
+  sessionConfig[gameId].startLevel = clamped;
+  saveDB();
+  return clamped;
+}
+
+function saveGameResult(gameId, score, peakLevel, time, details = {}){
+  const rec = DB.games[gameId];
+  if(!rec) return [];
+  const cleanScore = Math.max(0, Math.round(score));
+  const cleanLv = clampInt(peakLevel, 1, MAX_SAFE_LEVEL, 1);
+  const cleanStart = clampInt(details.startLevel ?? rec.startLevel, 1, cleanLv, 1);
+  const cleanRounds = Math.max(0, Math.round(Number(details.rounds) || 0));
+  const cleanStreak = Math.max(0, Math.round(Number(details.streak) || 0));
+  const cleanTime = Math.max(0, Math.round(Number(time) || 0));
+  const now = Date.now();
+
+  rec.history.push({
+    date: now,
+    score: cleanScore,
+    level: cleanLv,
+    time: cleanTime,
+    startLevel: cleanStart,
+    rounds: cleanRounds,
+    streak: cleanStreak,
+    mode: details.mode === 'session' ? 'session' : 'practice'
+  });
+  rec.history = trimHistorySmart(rec.history, HISTORY_LIMIT_PER_GAME);
+  rec.totalPlays++;
+  if(cleanScore > rec.bestScore) rec.bestScore = cleanScore;
+  if(cleanLv > rec.maxLevelReached) rec.maxLevelReached = cleanLv;
+  if(cleanStreak > (rec.bestStreak || 0)) rec.bestStreak = cleanStreak;
+  if(gameId === 'math' && cleanStreak > DB.stats.bestMathStreak){
+    DB.stats.bestMathStreak = cleanStreak;
+  }
+
+  DB.stats.totalRounds = (DB.stats.totalRounds || 0) + cleanRounds;
+  DB.stats.totalPlayTime = (DB.stats.totalPlayTime || 0) + cleanTime;
+  updateDailyActivityStats(now);
+
+  const unlocked = evaluateAchievements(true);
+  saveDB(true);
+  return unlocked;
+}
+
+function exportData(){
+  const compact = serializeDBCompact(DB);
+  const payload = JSON.stringify(compact, null, 2);
+  const blob = new Blob([payload], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mindtrainer_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Datos exportados en JSON compacto');
+}
+
+function importData(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      if(!parsed || typeof parsed !== 'object' || (!parsed.games && !parsed.g)){
+        throw new Error('Formato inválido');
+      }
+      DB = normalizeDB(parsed);
+      evaluateAchievements(false);
+      saveDB(true);
+      loadDB();
+      renderAll();
+      showToast('Datos importados correctamente');
+    }catch(err){
+      showToast('Archivo JSON inválido');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function askResetData(){
+  document.getElementById('confirmModal').classList.add('active');
+}
+function closeConfirmModal(){
+  document.getElementById('confirmModal').classList.remove('active');
+}
+function confirmResetData(){
+  closeConfirmModal();
+  localStorage.removeItem(STORAGE_KEY);
+  lastSavedPayload = '';
+  expandedSessionIds.clear();
+  loadDB();
+  renderAll();
+  showToast('Progreso reiniciado');
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ==================== TIMERS & AUDIO ====================
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
+  }
+  if(audioCtx && audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+  return audioCtx;
+}
+function playTone(freq, dur = 0.14){
+  try{
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.start();
+    o.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+function playCorrect(){playTone(784,0.09);setTimeout(()=>playTone(1046,0.12),90)}
+function playWrong(){playTone(196,0.22)}
+
+function setGameTimeout(fn, ms){
+  const id = setTimeout(fn, ms);
+  activeTimeouts.push(id);
+  return id;
+}
+function setGameInterval(fn, ms){
+  const id = setInterval(fn, ms);
+  activeIntervals.push(id);
+  return id;
+}
+function clearGameTimers(){
+  if(gameTimer){clearInterval(gameTimer);gameTimer = null;}
+  activeTimeouts.forEach(clearTimeout);
+  activeIntervals.forEach(clearInterval);
+  activeTimeouts = [];
+  activeIntervals = [];
+}
+
+// ==================== MAIN NAVIGATION & RENDERING ====================
+function showSection(s){
+  document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('section' + s.charAt(0).toUpperCase() + s.slice(1));
+  if(target) target.classList.remove('hidden');
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.section === s);
+  });
+  if(s === 'stats'){
+    renderStats();
+    renderAllCharts();
+  }
+  if(s === 'session') renderSessionConfig();
+  if(s === 'history') renderHistory();
+}
+
+function renderAll(){
+  renderCategories();
+  renderGames();
+  renderSessionConfig();
+  renderStats();
+  renderHistory();
+}
+
+function renderCategories(){
+  const cats = ['Todos', ...new Set(GAMES.map(g => g.cat))];
+  const el = document.getElementById('catFilters');
+  el.innerHTML = cats.map(c => `
+    <button type="button" class="cat-btn ${activeCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+  `).join('');
+  const totalUnlocked = GAMES.reduce((s,g)=> s + DB.games[g.id].maxLevelReached, 0);
+  document.getElementById('unlockedSummary').textContent = `Suma de niveles alcanzados: ${totalUnlocked}`;
+}
+
+function selectCategory(cat){
+  activeCategory = cat;
+  renderCategories();
+  renderGames();
+}
+
+function changeCardStartLevel(gameId, delta){
+  const cur = DB.games[gameId].startLevel;
+  setGameStartLevel(gameId, cur + delta);
+  renderGames();
+}
+
+function selectCardStartLevel(gameId, val){
+  setGameStartLevel(gameId, Number(val));
+  renderGames();
+}
+
+function buildLevelOptions(maxLv, selected){
+  const opts = [];
+  for(let i = 1; i <= maxLv; i++){
+    opts.push(`<option value="${i}" ${i === selected ? 'selected' : ''}>Nv.${i}</option>`);
+  }
+  return opts.join('');
+}
+
+function renderGames(){
+  const grid = document.getElementById('gamesGrid');
+  const list = activeCategory === 'Todos' ? GAMES : GAMES.filter(g => g.cat === activeCategory);
+  grid.innerHTML = list.map(g => {
+    const d = DB.games[g.id];
+    const canDec = d.startLevel > 1;
+    const canInc = d.startLevel < d.maxLevelReached;
+    const centerControl = d.maxLevelReached > 3
+      ? `<select class="level-select" aria-label="Nivel inicial para ${g.name}" onchange="selectCardStartLevel('${g.id}', this.value)">${buildLevelOptions(d.maxLevelReached, d.startLevel)}</select>`
+      : `<span class="step-val tabular">Inicio Nv.${d.startLevel}</span>`;
+    return `
+      <article class="game-card">
+        <div>
+          <div class="game-card-top">
+            <div class="game-card-title">
+              <div class="game-icon" aria-hidden="true">${g.icon}</div>
+              <div>
+                <h3>${g.name}</h3>
+                <div class="game-meta">${g.cat} · Máx. alcanzado Nv. <span class="tabular">${d.maxLevelReached}</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="game-desc" style="margin-top:10px">${g.desc}</p>
+        </div>
+
+        <div>
+          <div class="game-meta tabular" style="margin-bottom:10px">
+            Mejor: <strong>${d.bestScore}</strong> pts · Partidas: <strong>${d.totalPlays}</strong>
+          </div>
+          <div class="game-card-footer">
+            <div class="level-stepper" aria-label="Nivel inicial para ${g.name}">
+              <button type="button" class="step-btn" onclick="changeCardStartLevel('${g.id}', -1)" ${canDec ? '' : 'disabled'} aria-label="Reducir nivel inicial de ${g.name}">−</button>
+              ${centerControl}
+              <button type="button" class="step-btn" onclick="changeCardStartLevel('${g.id}', 1)" ${canInc ? '' : 'disabled'} aria-label="Aumentar nivel inicial de ${g.name}">+</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openPreGame('${g.id}')">Jugar</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+// ==================== SESSION CONFIG & FLOW ====================
+function openSessionOrStart(){
+  showSection('session');
+}
+
+function toggleSessionGame(gameId, checked){
+  sessionConfig[gameId].enabled = checked;
+  saveDB();
+  renderSessionConfig();
+}
+
+function changeSessionLevel(gameId, delta){
+  const cur = sessionConfig[gameId].startLevel;
+  setSessionStartLevel(gameId, cur + delta);
+  renderSessionConfig();
+}
+
+function selectSessionLevel(gameId, val){
+  setSessionStartLevel(gameId, Number(val));
+  renderSessionConfig();
+}
+
+function setAllSessionLevels(mode){
+  GAMES.forEach(g => {
+    const maxLv = DB.games[g.id].maxLevelReached;
+    sessionConfig[g.id].startLevel = mode === 'max' ? maxLv : 1;
+  });
+  saveDB();
+  renderSessionConfig();
+}
+
+function renderSessionConfig(){
+  const container = document.getElementById('sessionConfigList');
+  container.innerHTML = GAMES.map(g => {
+    const d = DB.games[g.id];
+    const cfg = sessionConfig[g.id];
+    const canDec = cfg.startLevel > 1;
+    const canInc = cfg.startLevel < d.maxLevelReached;
+    const mid = d.maxLevelReached > 3
+      ? `<select class="level-select" aria-label="Nivel de sesión para ${g.name}" onchange="selectSessionLevel('${g.id}', this.value)">${buildLevelOptions(d.maxLevelReached, cfg.startLevel)}</select>`
+      : `<span class="step-val tabular">Nv.${cfg.startLevel}</span>`;
+    return `
+      <div class="session-item ${cfg.enabled ? '' : 'excluded'}">
+        <label class="session-item-left" style="cursor:pointer">
+          <input type="checkbox" class="session-check" ${cfg.enabled ? 'checked' : ''} onchange="toggleSessionGame('${g.id}', this.checked)">
+          <span aria-hidden="true">${g.icon}</span>
+          <div>
+            <div class="session-item-name">${g.name}</div>
+            <div class="session-item-sub tabular">Máx: Nv.${d.maxLevelReached}</div>
+          </div>
+        </label>
+        <div class="level-stepper">
+          <button type="button" class="step-btn" onclick="changeSessionLevel('${g.id}', -1)" ${canDec ? '' : 'disabled'} aria-label="Bajar nivel de ${g.name} en sesión">−</button>
+          ${mid}
+          <button type="button" class="step-btn" onclick="changeSessionLevel('${g.id}', 1)" ${canInc ? '' : 'disabled'} aria-label="Subir nivel de ${g.name} en sesión">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function startConfiguredSession(){
+  const enabled = GAMES.filter(g => sessionConfig[g.id]?.enabled);
+  if(!enabled.length){
+    showToast('Selecciona al menos un juego para la sesión');
+    return;
+  }
+  isSession = true;
+  sessionQueue = enabled.map(g => ({
+    id: g.id,
+    startLevel: clampInt(sessionConfig[g.id].startLevel, 1, DB.games[g.id].maxLevelReached, 1)
+  }));
+  sessionResults = [];
+  document.getElementById('sessionResults').classList.add('hidden');
+  startNextInSession();
+}
+
+function startNextInSession(){
+  if(!sessionQueue.length){
+    finishSession();
+    return;
+  }
+  const next = sessionQueue.shift();
+  launchGame(next.id, next.startLevel);
+}
+
+function finishSession(){
+  isSession = false;
+  const totalScore = sessionResults.reduce((s,r)=> s + r.score, 0);
+  const duration = sessionResults.reduce((s,r)=> s + (r.time || 0), 0);
+  DB.sessions.push({date: Date.now(), results: sessionResults, totalScore, duration});
+  DB.sessions = trimSessionsSmart(DB.sessions, SESSION_LIMIT);
+  updateDailyActivityStats();
+  evaluateAchievements(true);
+  saveDB(true);
+  showSection('session');
+  const res = document.getElementById('sessionResults');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="game-meta">Sesión completada</div>
+      <div class="result-big tabular">${totalScore} pts</div>
+    </div>
+    <div class="result-list">
+      ${sessionResults.map(r => {
+        const g = GAMES.find(x => x.id === r.id);
+        return `<div class="result-row"><span>${g.icon} ${g.name}</span><span class="tabular"><strong>${r.score}</strong> pts · Nv.${r.startLevel || 1}→${r.level}</span></div>`;
+      }).join('')}
+    </div>
+  `;
+  renderAll();
+}
+
+// ==================== STATS, SEPARATE CHARTS, ACHIEVEMENTS & HISTORY ====================
+function renderStats(){
+  const totalBest = GAMES.reduce((s,g) => s + DB.games[g.id].bestScore, 0);
+  const totalPlays = GAMES.reduce((s,g) => s + DB.games[g.id].totalPlays, 0);
+  const avgMax = (GAMES.reduce((s,g) => s + DB.games[g.id].maxLevelReached, 0) / GAMES.length).toFixed(1);
+  const unlockedCount = ACHIEVEMENTS.filter(a => !!DB.achievements[a.id]).length;
+  document.getElementById('overallStats').innerHTML = `
+    <div class="stat-card"><div class="stat-value tabular">${totalBest}</div><div class="stat-label">Suma de Récords</div></div>
+    <div class="stat-card"><div class="stat-value tabular">${totalPlays}</div><div class="stat-label">Partidas Jugadas</div></div>
+    <div class="stat-card"><div class="stat-value tabular">${avgMax}</div><div class="stat-label">Nivel Máx. Promedio</div></div>
+    <div class="stat-card"><div class="stat-value tabular">${unlockedCount}/${ACHIEVEMENTS.length}</div><div class="stat-label">Medallas Logradas</div></div>
+  `;
+  const tabs = document.getElementById('chartTabs');
+  tabs.innerHTML = GAMES.map(g => `
+    <button type="button" class="chart-tab ${activeChartGameId === g.id ? 'active' : ''}" onclick="renderGameChart('${g.id}')">${g.icon} ${g.name}</button>
+  `).join('');
+  renderAchievements();
+}
+
+function setAchievementFilter(filter){
+  activeAchFilter = filter;
+  renderAchievements();
+}
+
+function tierToClass(tier){
+  if(tier === 'Bronce') return 'tier-bronze';
+  if(tier === 'Plata') return 'tier-silver';
+  if(tier === 'Oro') return 'tier-gold';
+  return 'tier-platinum';
+}
+
+function renderAchievements(){
+  const grid = document.getElementById('achievementsGrid');
+  const filtersEl = document.getElementById('achFilters');
+  const summaryEl = document.getElementById('achSummaryText');
+  const streakEl = document.getElementById('achStreakSummary');
+  const fillEl = document.getElementById('achOverallFill');
+  if(!grid || !DB) return;
+
+  const m = getDBMetrics(DB);
+  const unlockedCount = ACHIEVEMENTS.filter(a => !!DB.achievements[a.id]).length;
+  const pct = Math.round((unlockedCount / ACHIEVEMENTS.length) * 100);
+  if(summaryEl) summaryEl.textContent = `${unlockedCount} de ${ACHIEVEMENTS.length} medallas desbloqueadas (${pct}%)`;
+  if(fillEl) fillEl.style.width = `${pct}%`;
+  if(streakEl){
+    const mins = Math.floor((m.totalPlayTime || 0) / 60);
+    streakEl.textContent = `Racha diaria: ${m.dailyStreak}d · Tiempo total: ${mins} min · Rondas: ${m.totalRounds}`;
+  }
+
+  const filterCats = ['Todos', 'Desbloqueados', 'Pendientes', 'Niveles', 'Maestría', 'Constancia'];
+  if(filtersEl){
+    filtersEl.innerHTML = filterCats.map(c => `
+      <button type="button" class="chart-tab ${activeAchFilter === c ? 'active' : ''}" onclick="setAchievementFilter('${c}')">${c}</button>
+    `).join('');
+  }
+
+  const list = ACHIEVEMENTS.filter(a => {
+    const isUnlocked = !!DB.achievements[a.id];
+    if(activeAchFilter === 'Desbloqueados') return isUnlocked;
+    if(activeAchFilter === 'Pendientes') return !isUnlocked;
+    if(['Niveles','Maestría','Constancia'].includes(activeAchFilter)) return a.cat === activeAchFilter;
+    return true;
+  }).sort((a, b) => {
+    const ua = DB.achievements[a.id] ? 1 : 0;
+    const ub = DB.achievements[b.id] ? 1 : 0;
+    return ub - ua;
+  });
+
+  if(!list.length){
+    grid.innerHTML = '<p class="game-meta" style="grid-column:1/-1;text-align:center;padding:18px 0">No hay logros en esta vista todavía.</p>';
+    return;
+  }
+
+  grid.innerHTML = list.map(a => {
+    const unlockedAt = DB.achievements[a.id];
+    const unlocked = !!unlockedAt;
+    const curVal = Math.min(a.target, Math.max(0, a.val(m)));
+    const pPct = Math.min(100, Math.round((curVal / a.target) * 100));
+    const dateStr = unlocked ? new Date(unlockedAt).toLocaleDateString() : '';
+    const metaText = unlocked
+      ? `${a.tier} · Desbloqueado ${dateStr}`
+      : `${a.tier} · Progreso ${curVal}/${a.target}`;
+
+    return `
+      <article class="ach-card ${unlocked ? `unlocked ${tierToClass(a.tier)}` : 'locked'}">
+        <div class="ach-medal" aria-hidden="true">${a.icon}</div>
+        <div class="ach-body">
+          <div class="ach-title">${a.title}</div>
+          <div class="ach-desc">${a.desc}</div>
+          <div class="ach-meta tabular">${metaText}</div>
+          ${!unlocked ? `<div class="ach-bar"><div class="ach-bar-fill" style="width:${pPct}%"></div></div>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function drawLineChart(canvasId, points, emptyMsg, lineColor, areaRgba){
+  const c = document.getElementById(canvasId);
+  if(!c || !c.parentElement) return;
+  const W = c.width = Math.max(280, c.parentElement.clientWidth);
+  const H = c.height = 240;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  if(!points.length){
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(emptyMsg, W / 2, H / 2);
+    return;
+  }
+
+  const values = points.map(p => p.value);
+  const max = Math.max(...values, 10);
+  const pad = {t:20, r:18, b:30, l:48};
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  ctx.lineWidth = 1;
+  for(let i = 0; i <= 4; i++){
+    const y = pad.t + (gh * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(max - (max * i) / 4), pad.l - 8, y + 4);
+  }
+
+  if(points.length === 1){
+    const x = pad.l + gw / 2;
+    const y = pad.t + gh * (1 - values[0] / max);
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = lineColor;
+    ctx.fill();
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(points[0].label || `${values[0]} pts`, x, Math.max(16, y - 12));
+    return;
+  }
+
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = pad.l + (gw * i) / (values.length - 1);
+    const y = pad.t + gh * (1 - v / max);
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+  grad.addColorStop(0, areaRgba);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.lineTo(pad.l + gw, H - pad.b);
+  ctx.lineTo(pad.l, H - pad.b);
+  ctx.closePath();
+  ctx.fill();
+
+  values.forEach((v, i) => {
+    const x = pad.l + (gw * i) / (values.length - 1);
+    const y = pad.t + gh * (1 - v / max);
+    ctx.beginPath();
+    ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = lineColor;
+    ctx.fill();
+  });
+}
+
+function renderSessionsChart(){
+  const sessions = DB.sessions.slice(-30);
+  const pts = sessions.map((s, idx) => ({
+    value: Number(s.totalScore) || 0,
+    label: `Sesión ${idx + 1}: ${s.totalScore} pts`
+  }));
+  const meta = document.getElementById('sessionChartMeta');
+  if(meta){
+    if(!sessions.length) meta.textContent = 'Completa una sesión para registrar tu evolución';
+    else{
+      const best = Math.max(...pts.map(p => p.value));
+      const last = pts[pts.length - 1].value;
+      meta.textContent = `Sesiones: ${DB.sessions.length} · Última: ${last} pts · Mejor: ${best} pts`;
+    }
+  }
+  drawLineChart('sessionsChart', pts, 'Aún no hay sesiones completadas', '#a78bfa', 'rgba(167,139,250,.22)');
+}
+
+function renderGameChart(gameId){
+  if(gameId) activeChartGameId = gameId;
+  renderStats();
+  const g = GAMES.find(x => x.id === activeChartGameId);
+  const rec = DB.games[activeChartGameId];
+  const hist = (rec?.history || []).slice(-30);
+  const pts = hist.map(h => ({
+    value: Number(h.score) || 0,
+    label: `${h.score} pts (Nv.${h.level})`
+  }));
+  const meta = document.getElementById('gameChartMeta');
+  if(meta && g && rec){
+    meta.textContent = `${g.name} · Máx. alcanzado: Nv.${rec.maxLevelReached} · Récord: ${rec.bestScore} pts`;
+  }
+  drawLineChart('progressChart', pts, `Sin partidas registradas en ${g ? g.name : 'este juego'}`, '#38bdf8', 'rgba(56,189,248,.22)');
+}
+
+function renderAllCharts(){
+  renderSessionsChart();
+  renderGameChart(activeChartGameId);
+}
+
+function setHistoryTypeFilter(t){
+  historyTypeFilter = t;
+  historyLimit = 25;
+  document.querySelectorAll('#historyTypeFilters .chart-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.htype === t);
+  });
+  renderHistory();
+}
+
+function setHistoryGameFilter(gid){
+  historyGameFilter = gid;
+  historyLimit = 25;
+  renderHistory();
+}
+
+function toggleSessionDetail(key){
+  if(expandedSessionIds.has(key)) expandedSessionIds.delete(key);
+  else expandedSessionIds.add(key);
+  renderHistory();
+}
+
+function showMoreHistory(){
+  historyLimit += 30;
+  renderHistory();
+}
+
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  const moreWrap = document.getElementById('historyMoreWrap');
+  const usageEl = document.getElementById('storageUsageInfo');
+  const gameSel = document.getElementById('historyGameFilter');
+  if(!list || !DB) return;
+
+  if(gameSel && gameSel.options && gameSel.options.length === 0){
+    gameSel.innerHTML = `<option value="all">Todos los juegos</option>` +
+      GAMES.map(g => `<option value="${g.id}">${g.icon} ${g.name}</option>`).join('');
+  }
+  if(gameSel) gameSel.value = historyGameFilter;
+
+  const recentGames = [];
+  GAMES.forEach(g => {
+    if(historyGameFilter !== 'all' && historyGameFilter !== g.id) return;
+    DB.games[g.id].history.forEach(h => {
+      recentGames.push({type:'game', game:g, ...h});
+    });
+  });
+
+  const sessions = historyGameFilter === 'all'
+    ? DB.sessions.map((s, idx) => ({type:'session', key:`s_${s.date}_${idx}`, ...s}))
+    : [];
+
+  let pool = [];
+  if(historyTypeFilter === 'session') pool = sessions;
+  else if(historyTypeFilter === 'game') pool = recentGames;
+  else pool = [...sessions, ...recentGames];
+
+  pool.sort((a, b) => b.date - a.date);
+  const shown = pool.slice(0, historyLimit);
+
+  if(usageEl){
+    const totalArchived = GAMES.reduce((s, g) => s + DB.games[g.id].history.length, 0);
+    usageEl.textContent = `Uso en LocalStorage: ${formatBytes(getStorageUsageBytes())} · ${totalArchived} partidas · ${DB.sessions.length} sesiones`;
+  }
+
+  if(!shown.length){
+    list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:24px 0">No hay registros que coincidan con este filtro.</p>';
+    if(moreWrap) moreWrap.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = shown.map(item => {
+    const d = new Date(item.date);
+    const dateStr = `${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+    if(item.type === 'session'){
+      const isOpen = expandedSessionIds.has(item.key);
+      const res = Array.isArray(item.results) ? item.results : [];
+      const durStr = item.duration ? ` · ${Math.floor(item.duration/60)}m ${item.duration%60}s` : '';
+      return `
+        <div class="history-row-wrap">
+          <div class="history-row">
+            <div class="history-row-main">
+              <strong>Sesión Completa</strong> (${res.length} juegos)
+              <div class="game-meta tabular">${dateStr}${durStr}</div>
+            </div>
+            <div class="history-row-right">
+              <span class="tabular" style="color:var(--purple);font-weight:700">${item.totalScore} pts</span>
+              ${res.length ? `<button type="button" class="btn btn-ghost btn-sm" onclick="toggleSessionDetail('${item.key}')">${isOpen ? 'Ocultar' : 'Detalle'}</button>` : ''}
+            </div>
+          </div>
+          ${isOpen && res.length ? `
+            <div class="history-session-detail tabular">
+              ${res.map(r => {
+                const gm = GAMES.find(x => x.id === r.id);
+                return `<div class="history-session-item"><span>${gm ? gm.icon + ' ' + gm.name : r.id}</span><strong>${r.score} pts · Nv.${r.startLevel || 1}→${r.level}</strong></div>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    }
+    const startLv = item.startLevel || 1;
+    const lvSpan = startLv < item.level ? `Nv.${startLv}→${item.level}` : `Nv.${item.level}`;
+    const metaExtras = [
+      lvSpan,
+      item.rounds ? `${item.rounds} rondas` : '',
+      item.time ? `${item.time}s` : '',
+      item.mode === 'session' ? 'Sesión' : ''
+    ].filter(Boolean).join(' · ');
+    return `
+      <div class="history-row-wrap">
+        <div class="history-row">
+          <div class="history-row-main">
+            <div>${item.game.icon} <strong>${item.game.name}</strong></div>
+            <div class="game-meta tabular">${metaExtras} · ${dateStr}</div>
+          </div>
+          <div class="history-row-right tabular"><strong>${item.score}</strong> pts</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  if(moreWrap){
+    moreWrap.innerHTML = pool.length > shown.length
+      ? `<button type="button" class="btn btn-ghost btn-sm" onclick="showMoreHistory()">Ver más (${pool.length - shown.length} restantes)</button>`
+      : '';
+  }
+}
+
+// ==================== GAME ENGINE SHELL ====================
+function openPreGame(gameId){
+  const g = GAMES.find(x => x.id === gameId);
+  const d = DB.games[gameId];
+  currentGame = gameId;
+  clearGameTimers();
+  document.onkeydown = null;
+  document.getElementById('gameScreen').classList.add('active');
+  document.getElementById('gameTitle').textContent = `${g.icon} ${g.name}`;
+  document.getElementById('gameLevel').textContent = `${d.startLevel}`;
+  const multEl = document.getElementById('gameMult');
+  if(multEl) multEl.textContent = `×${getLevelScoreMultiplier(d.startLevel, d.startLevel).toFixed(1)}`;
+  document.getElementById('gameLives').textContent = '♥♥♥';
+  document.getElementById('gameScore').textContent = '0';
+  document.getElementById('gameTime').textContent = '0:00';
+
+  const renderPreGame = () => {
+    const rec = DB.games[gameId];
+    const canDec = rec.startLevel > 1;
+    const canInc = rec.startLevel < rec.maxLevelReached;
+    const multVal = getLevelScoreMultiplier(rec.startLevel, rec.startLevel).toFixed(2);
+    const mid = rec.maxLevelReached > 3
+      ? `<select class="level-select" id="preLevelSelect" aria-label="Seleccionar nivel inicial">${buildLevelOptions(rec.maxLevelReached, rec.startLevel)}</select>`
+      : `<span class="step-val tabular">Nivel ${rec.startLevel}</span>`;
+    document.getElementById('gameBody').innerHTML = `
+      <div class="pregame-card">
+        <div class="pregame-icon" aria-hidden="true">${g.icon}</div>
+        <h2>${g.name}</h2>
+        <p class="pregame-desc">${g.desc}</p>
+        <div class="pregame-stats">
+          <div class="pregame-stat">
+            <div class="pregame-stat-val tabular">${rec.bestScore}</div>
+            <div class="pregame-stat-lbl">Mejor puntaje</div>
+          </div>
+          <div class="pregame-stat">
+            <div class="pregame-stat-val tabular">Nv. ${rec.maxLevelReached}</div>
+            <div class="pregame-stat-lbl">Máximo alcanzado</div>
+          </div>
+        </div>
+        <div class="pregame-level-box">
+          <div class="pregame-level-row">
+            <span style="font-size:.88rem;font-weight:600">Nivel inicial</span>
+            <div class="level-stepper">
+              <button type="button" class="step-btn" id="preDecBtn" ${canDec ? '' : 'disabled'} aria-label="Disminuir nivel inicial">−</button>
+              ${mid}
+              <button type="button" class="step-btn" id="preIncBtn" ${canInc ? '' : 'disabled'} aria-label="Aumentar nivel inicial">+</button>
+            </div>
+          </div>
+          <div class="pregame-level-hint tabular">
+            ${rec.maxLevelReached === 1
+              ? `Multiplicador inicial: ×${multVal} · Sube de nivel jugando para multiplicar más puntos.`
+              : `Multiplicador inicial: ×${multVal} · Puedes iniciar desde Nv. 1 hasta Nv. ${rec.maxLevelReached}.`}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%" onclick="launchGame('${gameId}', DB.games['${gameId}'].startLevel)">Comenzar entrenamiento</button>
+      </div>
+    `;
+    document.getElementById('preDecBtn').onclick = () => {
+      setGameStartLevel(gameId, DB.games[gameId].startLevel - 1);
+      document.getElementById('gameLevel').textContent = `${DB.games[gameId].startLevel}`;
+      if(multEl) multEl.textContent = `×${getLevelScoreMultiplier(DB.games[gameId].startLevel, DB.games[gameId].startLevel).toFixed(1)}`;
+      renderPreGame();
+    };
+    document.getElementById('preIncBtn').onclick = () => {
+      setGameStartLevel(gameId, DB.games[gameId].startLevel + 1);
+      document.getElementById('gameLevel').textContent = `${DB.games[gameId].startLevel}`;
+      if(multEl) multEl.textContent = `×${getLevelScoreMultiplier(DB.games[gameId].startLevel, DB.games[gameId].startLevel).toFixed(1)}`;
+      renderPreGame();
+    };
+    const sel = document.getElementById('preLevelSelect');
+    if(sel){
+      sel.onchange = () => {
+        setGameStartLevel(gameId, Number(sel.value));
+        document.getElementById('gameLevel').textContent = `${DB.games[gameId].startLevel}`;
+        if(multEl) multEl.textContent = `×${getLevelScoreMultiplier(DB.games[gameId].startLevel, DB.games[gameId].startLevel).toFixed(1)}`;
+        renderPreGame();
+      };
+    }
+  };
+  renderPreGame();
+}
+
+function launchGame(id, startLevel){
+  clearGameTimers();
+  document.onkeydown = null;
+  currentGame = id;
+  const maxUnlocked = DB.games[id].maxLevelReached;
+  const safeStart = clampInt(startLevel ?? DB.games[id].startLevel, 1, maxUnlocked, 1);
+
+  gameState = {
+    score: 0,
+    initialBestScore: DB.games[id].bestScore,
+    startLevel: safeStart,
+    level: safeStart,
+    peakLevel: safeStart,
+    lives: INITIAL_LIVES,
+    rounds: 0,
+    maxStreak: 0,
+    newAchievements: [],
+    ended: false
+  };
+
+  document.getElementById('gameScreen').classList.add('active');
+  const g = GAMES.find(x => x.id === id);
+  document.getElementById('gameTitle').textContent = `${g.icon} ${g.name}`;
+  updateHUD();
+
+  gameStartTime = Date.now();
+  gameTimer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+    document.getElementById('gameTime').textContent = `${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}`;
+  }, 200);
+
+  const launchers = {
+    math: initMath,
+    schulte: initSchulte,
+    memory: initMemory,
+    nback: () => initNBackMode(1),
+    doubleback: () => initNBackMode(2),
+    triback: () => initNBackMode(3),
+    numem: initNumMem,
+    pattern: initPattern,
+    sequence: initSequence,
+    speed: initSpeed,
+    reaction: initReaction,
+    wordmem: initWordMem,
+    cube: initCube
+  };
+  launchers[id]();
+}
+
+function updateHUD(){
+  if(gameState.level > gameState.peakLevel) gameState.peakLevel = gameState.level;
+  document.getElementById('gameLevel').textContent = `${gameState.level}`;
+  const multEl = document.getElementById('gameMult');
+  if(multEl){
+    const mult = getLevelScoreMultiplier(gameState.level, gameState.startLevel || 1);
+    multEl.textContent = `×${mult >= 100 ? Math.round(mult) : mult.toFixed(1)}`;
+  }
+  const hearts = '♥'.repeat(Math.max(0, gameState.lives)) + '♡'.repeat(Math.max(0, INITIAL_LIVES - gameState.lives));
+  document.getElementById('gameLives').textContent = hearts;
+  document.getElementById('gameScore').textContent = gameState.score;
+}
+
+function addScore(basePts){
+  const mult = getLevelScoreMultiplier(gameState.level || 1, gameState.startLevel || 1);
+  const gained = Math.max(1, Math.round(basePts * mult));
+  gameState.score += gained;
+  if(currentGame && DB.games[currentGame] && gameState.score > DB.games[currentGame].bestScore){
+    DB.games[currentGame].bestScore = gameState.score;
+  }
+  updateHUD();
+  evaluateAchievements(true);
+  return gained;
+}
+
+function advanceLevel(){
+  gameState.level++;
+  if(gameState.level > gameState.peakLevel) gameState.peakLevel = gameState.level;
+  if(currentGame && DB.games[currentGame] && gameState.level > DB.games[currentGame].maxLevelReached){
+    DB.games[currentGame].maxLevelReached = gameState.level;
+    scheduleSaveDB();
+  }
+  updateHUD();
+  evaluateAchievements(true);
+  showToast(`¡Nivel ${gameState.level} desbloqueado!`);
+}
+
+function loseLife(){
+  gameState.lives = Math.max(0, gameState.lives - 1);
+  updateHUD();
+  if(gameState.lives <= 0){
+    endGame();
+    return true;
+  }
+  return false;
+}
+
+function exitGame(){
+  clearGameTimers();
+  document.onkeydown = null;
+  document.getElementById('gameScreen').classList.remove('active');
+  const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+  const finishedId = currentGame;
+  const startLv = gameState.startLevel || 1;
+  if(finishedId && gameState.rounds > 0 && !gameState.ended){
+    saveGameResult(finishedId, gameState.score, gameState.peakLevel, elapsed, {
+      startLevel: startLv,
+      rounds: gameState.rounds,
+      streak: gameState.maxStreak || 0,
+      mode: isSession ? 'session' : 'practice'
+    });
+  }
+  currentGame = null;
+  if(isSession && finishedId){
+    sessionResults.push({
+      id: finishedId,
+      score: gameState.score || 0,
+      level: gameState.peakLevel || 1,
+      startLevel: startLv,
+      rounds: gameState.rounds || 0,
+      time: elapsed
+    });
+    startNextInSession();
+  }else{
+    renderAll();
+  }
+}
+
+function endGame(){
+  if(gameState.ended) return;
+  gameState.ended = true;
+  clearGameTimers();
+  document.onkeydown = null;
+  const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+  const finishedId = currentGame;
+  const prevBest = gameState.initialBestScore ?? DB.games[finishedId].bestScore;
+  const startLv = gameState.startLevel || 1;
+  saveGameResult(finishedId, gameState.score, gameState.peakLevel, elapsed, {
+    startLevel: startLv,
+    rounds: gameState.rounds,
+    streak: gameState.maxStreak || 0,
+    mode: isSession ? 'session' : 'practice'
+  });
+  showResultModal(finishedId, gameState.score, gameState.peakLevel, elapsed, prevBest);
+}
+
+function showResultModal(gameId, score, peakLevel, elapsed, prevBest){
+  const g = GAMES.find(x => x.id === gameId);
+  const modal = document.getElementById('resultModal');
+  modal.classList.add('active');
+  document.getElementById('resultTitle').textContent = `${g.icon} Fin de partida — ${g.name}`;
+  const isRecord = score > prevBest && score > 0;
+  const startLv = gameState.startLevel || 1;
+  const newAchs = Array.isArray(gameState.newAchievements) ? gameState.newAchievements : [];
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-big tabular">${score} pts</div>
+    <p style="text-align:center;color:${isRecord ? 'var(--success)' : 'var(--text-muted)'};font-size:.88rem;font-weight:600">
+      ${isRecord ? '¡Nuevo récord personal!' : 'Partida guardada'}
+    </p>
+    <div class="result-list">
+      <div class="result-row"><span>Progresión de nivel</span><span class="tabular"><strong>Nv. ${startLv} → Nv. ${peakLevel}</strong></span></div>
+      <div class="result-row"><span>Rondas completadas</span><span class="tabular"><strong>${gameState.rounds}</strong></span></div>
+      <div class="result-row"><span>Tiempo</span><span class="tabular"><strong>${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}</strong></span></div>
+      <div class="result-row"><span>Multiplicador máximo</span><span class="tabular"><strong>×${getLevelScoreMultiplier(peakLevel, startLv).toFixed(2)}</strong></span></div>
+    </div>
+    ${newAchs.length ? `
+      <div class="result-ach-box">
+        <div class="game-meta" style="margin-bottom:6px;font-weight:700;color:var(--warning)">Medallas desbloqueadas</div>
+        ${newAchs.map(a => `<div class="result-ach-item"><span>${a.icon}</span><div><strong>${a.title}</strong> <span class="game-meta">· ${a.tier}</span></div></div>`).join('')}
+      </div>
+    ` : ''}
+  `;
+  const actions = document.getElementById('resultActions');
+  if(isSession){
+    actions.innerHTML = `<button type="button" class="btn btn-primary" id="nextSessionBtn">Siguiente juego →</button>`;
+    document.getElementById('nextSessionBtn').onclick = () => {
+      modal.classList.remove('active');
+      document.getElementById('gameScreen').classList.remove('active');
+      sessionResults.push({
+        id: gameId,
+        score,
+        level: peakLevel,
+        startLevel: startLv,
+        rounds: gameState.rounds || 0,
+        time: elapsed
+      });
+      currentGame = null;
+      startNextInSession();
+    };
+  }else{
+    actions.innerHTML = `
+      <button type="button" class="btn btn-ghost" id="backMenuBtn">Menú</button>
+      <button type="button" class="btn btn-primary" id="retryBtn">Jugar de nuevo</button>
+    `;
+    document.getElementById('backMenuBtn').onclick = () => {
+      modal.classList.remove('active');
+      document.getElementById('gameScreen').classList.remove('active');
+      currentGame = null;
+      renderAll();
+    };
+    document.getElementById('retryBtn').onclick = () => {
+      modal.classList.remove('active');
+      launchGame(gameId, DB.games[gameId].startLevel);
+    };
+  }
+}
+
+// ==================== PURE HELPERS & UNLIMITED LEVEL GENERATORS ====================
+function rand(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function shuffle(arr){
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateMathProblem(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  let a, b, op, answer, text;
+  if(lv === 1){
+    op = Math.random() < 0.5 ? '+' : '-';
+    a = rand(1, 10); b = rand(1, 10);
+  }else if(lv === 2){
+    op = Math.random() < 0.5 ? '+' : '-';
+    a = rand(3, 25); b = rand(2, 20);
+  }else if(lv <= 4){
+    const r = Math.random();
+    if(r < 0.42){ op = '×'; a = rand(2, 9); b = rand(2, 9); }
+    else { op = r < 0.7 ? '+' : '-'; a = rand(8, 45); b = rand(4, 35); }
+  }else if(lv <= 7){
+    const r = Math.random();
+    if(r < 0.30){ op = '÷'; b = rand(2, 9); answer = rand(2, 11); a = b * answer; }
+    else if(r < 0.62){ op = '×'; a = rand(3, 12); b = rand(3, 9); }
+    else { op = r < 0.82 ? '+' : '-'; a = rand(15, 85); b = rand(10, 70); }
+  }else if(lv <= 12){
+    const r = Math.random();
+    if(r < 0.25){
+      const x = rand(2, 9), y = rand(2, 9), z = rand(2, 15);
+      if(Math.random() < 0.5){
+        answer = x * y + z;
+        text = `${x} × ${y} + ${z}`;
+      }else{
+        const prod = x * y;
+        const sub = rand(1, Math.min(z, prod));
+        answer = prod - sub;
+        text = `${x} × ${y} − ${sub}`;
+      }
+      return { text, answer, timeLimit: Math.max(8500, 12500 - lv * 220) };
+    }else if(r < 0.5){ op = '÷'; b = rand(3, 12); answer = rand(3, 15); a = b * answer; }
+    else if(r < 0.8){ op = '×'; a = rand(6, 16); b = rand(4, 12); }
+    else { op = Math.random() < 0.5 ? '+' : '-'; a = rand(30, 180); b = rand(20, 140); }
+  }else if(lv <= 22){
+    const r = Math.random();
+    if(r < 0.40){
+      const x = rand(3, 12), y = rand(3, 12), z = rand(3, 25);
+      if(Math.random() < 0.5){
+        answer = x * y + z;
+        text = `${x} × ${y} + ${z}`;
+      }else{
+        answer = (x + rand(2, 9)) * y;
+        const add1 = Math.floor(answer / y) - x;
+        text = `(${x} + ${add1}) × ${y}`;
+      }
+      return { text, answer, timeLimit: Math.max(7500, 11500 - (lv - 12) * 200) };
+    }else if(r < 0.65){
+      op = '×'; a = rand(11, 24); b = rand(6, 15);
+    }else if(r < 0.85){
+      op = '÷'; b = rand(4, 15); answer = rand(5, 22); a = b * answer;
+    }else{
+      op = Math.random() < 0.5 ? '+' : '-'; a = rand(80, 450); b = rand(35, 320);
+    }
+  }else if(lv <= 38){
+    const r = Math.random();
+    if(r < 0.45){
+      const x = rand(4, 15), y = rand(4, 14), z = rand(3, 12), w = rand(2, 9);
+      answer = x * y + z * w;
+      text = `${x} × ${y} + ${z} × ${w}`;
+      return { text, answer, timeLimit: Math.max(7000, 11000 - (lv - 22) * 140) };
+    }else if(r < 0.72){
+      const d = rand(4, 14), q = rand(5, 20), k = rand(5, 40);
+      const num = d * q;
+      answer = q + k;
+      text = `${num} ÷ ${d} + ${k}`;
+      return { text, answer, timeLimit: Math.max(7000, 10500 - (lv - 22) * 140) };
+    }else{
+      op = '×'; a = rand(13, 35); b = rand(11, 22);
+    }
+  }else{
+    // Lv 39+: unbounded scaling mental arithmetic
+    const scale = lv - 35;
+    const r = Math.random();
+    if(r < 0.45){
+      const x = rand(6, 18 + Math.min(25, scale)), y = rand(5, 16), z = rand(4, 15), w = rand(3, 12);
+      const p1 = x * y, p2 = z * w;
+      if(p1 >= p2 && Math.random() < 0.45){
+        answer = p1 - p2;
+        text = `${x} × ${y} − ${z} × ${w}`;
+      }else{
+        answer = p1 + p2;
+        text = `${x} × ${y} + ${z} × ${w}`;
+      }
+      return { text, answer, timeLimit: Math.max(6000, 9500 - Math.min(3000, scale * 90)) };
+    }else if(r < 0.75){
+      const a1 = rand(5, 22 + Math.min(30, scale)), b1 = rand(4, 18), c1 = rand(4, 16);
+      answer = (a1 + b1) * c1;
+      text = `(${a1} + ${b1}) × ${c1}`;
+      return { text, answer, timeLimit: Math.max(6000, 9200 - Math.min(2800, scale * 80)) };
+    }else{
+      op = Math.random() < 0.5 ? '×' : '+';
+      a = op === '×' ? rand(15, 35 + Math.min(40, scale)) : rand(200, 999 + scale * 30);
+      b = op === '×' ? rand(12, 26 + Math.min(20, scale)) : rand(150, 850 + scale * 25);
+    }
+  }
+
+  if(op === '-' && a < b){ [a, b] = [b, a]; }
+  if(answer === undefined){
+    if(op === '+') answer = a + b;
+    else if(op === '-') answer = a - b;
+    else if(op === '×') answer = a * b;
+    else if(op === '÷') answer = a / b;
+  }
+  text = `${a} ${op} ${b}`;
+  const timeLimit = Math.max(5500, 16000 - Math.min(10000, (lv - 1) * 420));
+  return { text, answer, timeLimit };
+}
+
+function getSchulteConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  let size = 3;
+  if(lv === 1) size = 3;
+  else if(lv <= 3) size = 4;
+  else if(lv <= 6) size = 5;
+  else if(lv <= 10) size = 6;
+  else if(lv <= 24) size = 7;
+  else size = 8;
+
+  const desc = lv >= 3 && (lv % 2 === 1);
+  const reshuffleEvery = lv >= 16 ? Math.max(5, 12 - Math.floor((lv - 16) / 6)) : 0;
+  const baseTime = size * size * (lv <= 5 ? 1900 : Math.max(680, 1550 - (lv - 5) * 24));
+  const timeLimit = Math.max(18000, Math.round(baseTime));
+  return { size, desc, timeLimit, reshuffleEvery };
+}
+
+function getMemoryConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  const pairsTable = [3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 22, 24];
+  const pairs = lv <= pairsTable.length ? pairsTable[lv - 1] : 24;
+  const maxMistakes = Math.max(3, Math.round(pairs + 6 - Math.min(pairs + 2, lv * 0.45)));
+  const cols = pairs <= 3 ? 3 : pairs <= 8 ? 4 : pairs <= 15 ? 5 : 6;
+  const flipBackMs = Math.max(240, 600 - (lv - 1) * 14);
+  const timeLimit = lv >= 10 ? Math.max(35000, 110000 - (lv - 10) * 1800) : 0;
+  return { pairs, maxMistakes, cols, peekMs: lv === 1 ? 1400 : lv === 2 ? 900 : 0, flipBackMs, timeLimit };
+}
+
+function getNBackConfig(modalities, level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  const n = Math.ceil(lv / 2); // Unlimited: Lv1-2=1, Lv10=5, Lv20=10, Lv50=25...
+  const baseMs = modalities === 1 ? 2400 : modalities === 2 ? 2650 : 2950;
+  const isOdd = lv % 2 === 1;
+  const speedDrop = (n - 1) * 95 + (isOdd ? 0 : 320);
+  const intervalMs = Math.max(1150, baseMs - speedDrop);
+  const steps = 10 + Math.min(34, n * 2);
+  const colorCount = Math.min(TRI_COLORS.length, 3 + Math.ceil(lv / 2));
+  const letterCount = Math.min(NBACK_LETTERS.length, 8 + Math.floor(lv / 6));
+  return { modalities, n, intervalMs, steps, colorCount, letterCount };
+}
+
+function getNumberConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  const digits = 2 + lv; // Lv1=3, Lv10=12, Lv50=52...
+  const showMs = Math.max(2400, 3400 + digits * 280 - Math.min(1600, (lv - 1) * 35));
+  return { digits, showMs };
+}
+
+function getPatternConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  let size = 3;
+  if(lv <= 2) size = 3;
+  else if(lv <= 5) size = 4;
+  else if(lv <= 9) size = 5;
+  else if(lv <= 15) size = 6;
+  else if(lv <= 25) size = 7;
+  else size = 8;
+
+  const maxCells = Math.min(34, size * size - 2);
+  const count = Math.min(maxCells, 2 + lv);
+  const showMs = Math.max(1050, 1850 + count * 95 - Math.min(1200, (lv - 1) * 28));
+  return { size, count, showMs };
+}
+
+function getSimonConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  const buttonCount = lv <= 2 ? 4 : lv <= 5 ? 6 : lv <= 10 ? 9 : lv <= 18 ? 12 : 16;
+  const startLen = Math.min(8, 2 + Math.floor((lv - 1) / 3));
+  const speed = Math.max(210, 650 - (lv - 1) * 14);
+  return { buttonCount, startLen, speed };
+}
+
+function getCubeConfig(level){
+  const lv = clampInt(level, 1, MAX_SAFE_LEVEL, 1);
+  const size = lv <= 3 ? 2 : lv <= 14 ? 3 : lv <= 30 ? 4 : 5;
+  const colorCount = Math.min(8, 2 + Math.floor((lv - 1) / 3));
+  const rots = lv <= 2
+    ? ['90° derecha', '90° izquierda']
+    : lv <= 7
+      ? ['90° derecha', '90° izquierda', '180°']
+      : lv <= 20
+        ? ['90° derecha', '90° izquierda', '180°', 'Espejo horizontal', 'Espejo vertical']
+        : ['90° derecha', '90° izquierda', '180°', 'Espejo horizontal', 'Espejo vertical', '90° derecha + Espejo horizontal', '90° izquierda + Espejo vertical'];
+  const showMs = Math.max(2200, 2200 + size * 650 + colorCount * 220 - Math.min(1800, (lv - 1) * 35));
+  return { size, colorCount, rots, showMs };
+}
+
+function transformGrid(cells, size, rot){
+  const applyOne = (arr, rName) => {
+    const out = new Array(size * size);
+    for(let r = 0; r < size; r++){
+      for(let c = 0; c < size; c++){
+        const val = arr[r * size + c];
+        let nr = r, nc = c;
+        if(rName === '90° derecha'){ nr = c; nc = size - 1 - r; }
+        else if(rName === '90° izquierda'){ nr = size - 1 - c; nc = r; }
+        else if(rName === '180°'){ nr = size - 1 - r; nc = size - 1 - c; }
+        else if(rName === 'Espejo horizontal'){ nr = r; nc = size - 1 - c; }
+        else if(rName === 'Espejo vertical'){ nr = size - 1 - r; nc = c; }
+        out[nr * size + nc] = val;
+      }
+    }
+    return out;
+  };
+  const parts = String(rot).split(' + ').map(s => s.trim());
+  let current = [...cells];
+  parts.forEach(p => { current = applyOne(current, p); });
+  return current;
+}
+
+// ==================== 1. MATH BLITZ ====================
+function initMath(){
+  gameState.streak = 0;
+  nextMathProblem();
+}
+function nextMathProblem(){
+  if(gameState.ended) return;
+  if(gameState.mathInterval) clearInterval(gameState.mathInterval);
+
+  const prob = generateMathProblem(gameState.level);
+  gameState.mathCurrent = prob;
+  gameState.mathAnswered = false;
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Racha ${gameState.streak}</div>
+    <div class="math-problem tabular">${prob.text} = ?</div>
+    <input type="text" class="answer-input tabular" id="mathInput" inputmode="numeric" autocomplete="off" aria-label="Tu respuesta">
+    <div class="timer-bar"><div class="timer-fill" id="mathTimer" style="width:100%"></div></div>
+    <div class="feedback" id="mathFeedback"></div>
+    <div class="numpad" aria-label="Teclado numérico">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="numpad-btn" onclick="mathPadTap('${n}')">${n}</button>`).join('')}
+      <button type="button" class="numpad-btn" onclick="mathPadTap('back')" aria-label="Borrar">⌫</button>
+      <button type="button" class="numpad-btn" onclick="mathPadTap('0')">0</button>
+      <button type="button" class="numpad-btn confirm" onclick="mathPadTap('enter')" aria-label="Confirmar">✓</button>
+    </div>
+  `;
+
+  const input = document.getElementById('mathInput');
+  if(window.innerWidth <= 768) input.readOnly = true;
+  else input.focus();
+  const start = Date.now();
+  gameState.mathInterval = setGameInterval(() => {
+    const pct = Math.max(0, 1 - (Date.now() - start) / prob.timeLimit) * 100;
+    const bar = document.getElementById('mathTimer');
+    if(bar) bar.style.width = pct + '%';
+    if(pct <= 0){
+      clearInterval(gameState.mathInterval);
+      submitMathAnswer(null);
+    }
+  }, 50);
+
+  document.onkeydown = e => {
+    if(gameState.ended || gameState.mathAnswered) return;
+    if(e.key === 'Enter'){ e.preventDefault(); submitMathAnswer(input.value); }
+    else if(document.activeElement !== input){
+      if(/^[0-9]$/.test(e.key)) mathPadTap(e.key);
+      else if(e.key === 'Backspace'){ e.preventDefault(); mathPadTap('back'); }
+    }
+  };
+  input.onkeydown = e => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      submitMathAnswer(input.value);
+    }
+  };
+}
+function mathPadTap(key){
+  const input = document.getElementById('mathInput');
+  if(!input || gameState.mathAnswered) return;
+  if(key === 'back') input.value = input.value.slice(0, -1);
+  else if(key === 'enter') submitMathAnswer(input.value);
+  else if(input.value.length < 7) input.value += key;
+}
+function submitMathAnswer(rawVal){
+  if(gameState.mathAnswered || gameState.ended) return;
+  gameState.mathAnswered = true;
+  clearInterval(gameState.mathInterval);
+  const parsed = rawVal === null || String(rawVal).trim() === '' ? NaN : Number(rawVal);
+  const fb = document.getElementById('mathFeedback');
+  gameState.rounds++;
+
+  if(parsed === gameState.mathCurrent.answer){
+    fb.textContent = '✓ ¡Correcto!';
+    fb.className = 'feedback ok';
+    gameState.streak++;
+    if(gameState.streak > (gameState.maxStreak || 0)) gameState.maxStreak = gameState.streak;
+    if(gameState.streak > (DB.stats.bestMathStreak || 0)){
+      DB.stats.bestMathStreak = gameState.streak;
+      scheduleSaveDB();
+    }
+    addScore(25 + Math.min(45, gameState.streak * 3));
+    playCorrect();
+    if(gameState.streak % 4 === 0) advanceLevel();
+    setGameTimeout(nextMathProblem, 550);
+  }else{
+    fb.textContent = `✗ Era ${gameState.mathCurrent.answer}`;
+    fb.className = 'feedback bad';
+    gameState.streak = 0;
+    playWrong();
+    if(!loseLife()){
+      setGameTimeout(nextMathProblem, 900);
+    }
+  }
+}
+
+// ==================== 2. SCHULTE GRID ====================
+function initSchulte(){
+  startSchulteBoard();
+}
+function startSchulteBoard(){
+  if(gameState.ended) return;
+  if(gameState.schulteInterval) clearInterval(gameState.schulteInterval);
+  const cfg = getSchulteConfig(gameState.level);
+  const count = cfg.size * cfg.size;
+  const nums = shuffle(Array.from({length: count}, (_, i) => i + 1));
+
+  gameState.schulteCfg = cfg;
+  gameState.schulteMax = count;
+  gameState.schulteNext = cfg.desc ? count : 1;
+  gameState.schulteBoardStart = Date.now();
+  gameState.schulteCompletedSet = new Set();
+  gameState.schulteTapsInBoard = 0;
+
+  renderSchulteGrid(nums);
+
+  gameState.schulteInterval = setGameInterval(() => {
+    const pct = Math.max(0, 1 - (Date.now() - gameState.schulteBoardStart) / cfg.timeLimit) * 100;
+    const bar = document.getElementById('schulteTimer');
+    if(bar) bar.style.width = pct + '%';
+    if(pct <= 0){
+      clearInterval(gameState.schulteInterval);
+      playWrong();
+      if(!loseLife()) startSchulteBoard();
+    }
+  }, 60);
+}
+function renderSchulteGrid(nums){
+  const cfg = gameState.schulteCfg;
+  const maxW = Math.min(cfg.size * 58, Math.min(window.innerWidth - 28, 460));
+  document.getElementById('gameBody').innerHTML = `
+    <div class="instructions">${cfg.desc ? 'Toca los números de MAYOR a MENOR' : 'Toca los números de MENOR a MAYOR'}${cfg.reshuffleEvery ? ` · Se reorganiza cada ${cfg.reshuffleEvery} toques` : ''}</div>
+    <div class="round-meta tabular" id="schulteTarget" style="font-size:1.1rem;color:var(--accent);font-weight:700">Busca: ${gameState.schulteNext}</div>
+    <div class="timer-bar"><div class="timer-fill" id="schulteTimer" style="width:100%"></div></div>
+    <div class="schulte-grid" id="schulteGrid" style="grid-template-columns:repeat(${cfg.size},1fr);max-width:${maxW}px">
+      ${nums.map(n => {
+        const done = gameState.schulteCompletedSet.has(n);
+        return `<button type="button" class="schulte-cell tabular ${done ? 'ok' : ''}" ${done ? 'disabled' : ''} onclick="schulteClick(this, ${n})">${n}</button>`;
+      }).join('')}
+    </div>
+  `;
+}
+function schulteClick(el, n){
+  if(gameState.ended) return;
+  if(n === gameState.schulteNext){
+    el.classList.add('ok');
+    el.disabled = true;
+    gameState.schulteCompletedSet.add(n);
+    gameState.schulteTapsInBoard++;
+    playTone(420 + (n % 20) * 18, 0.07);
+    gameState.schulteNext += gameState.schulteCfg.desc ? -1 : 1;
+    const done = gameState.schulteCfg.desc ? gameState.schulteNext < 1 : gameState.schulteNext > gameState.schulteMax;
+    if(done){
+      clearInterval(gameState.schulteInterval);
+      const elapsed = (Date.now() - gameState.schulteBoardStart) / 1000;
+      const bonus = Math.max(8, Math.round((gameState.schulteCfg.timeLimit / 1000 - elapsed) * 2));
+      addScore(45 + bonus);
+      gameState.rounds++;
+      advanceLevel();
+      setGameTimeout(startSchulteBoard, 550);
+    }else if(gameState.schulteCfg.reshuffleEvery && gameState.schulteTapsInBoard % gameState.schulteCfg.reshuffleEvery === 0){
+      const rem = shuffle(Array.from({length: gameState.schulteMax}, (_, i) => i + 1));
+      renderSchulteGrid(rem);
+    }else{
+      document.getElementById('schulteTarget').textContent = `Busca: ${gameState.schulteNext}`;
+    }
+  }else{
+    el.classList.add('bad');
+    setTimeout(() => el.classList.remove('bad'), 260);
+    playWrong();
+    if(loseLife()){
+      clearInterval(gameState.schulteInterval);
+    }
+  }
+}
+
+// ==================== 3. MEMORY MATCH ====================
+function initMemory(){
+  startMemoryBoard();
+}
+function startMemoryBoard(){
+  if(gameState.ended) return;
+  if(gameState.memInterval) clearInterval(gameState.memInterval);
+  const cfg = getMemoryConfig(gameState.level);
+  const emojis = ['🍎','🍊','🍋','🍇','🍓','🍒','🥝','🍑','🌽','🥕','🍕','🎸','🎺','🌺','🦋','🐙','🦊','🐨','🦁','🐼','🐸','🦄','🚀','💎'];
+  const selected = emojis.slice(0, cfg.pairs);
+  const cards = shuffle([...selected, ...selected]);
+
+  gameState.memCards = cards;
+  gameState.memCfg = cfg;
+  gameState.memFlipped = [];
+  gameState.memMatched = new Set();
+  gameState.memMistakes = 0;
+  gameState.memLocked = cfg.peekMs > 0;
+
+  const maxW = Math.min(cfg.cols * 72, window.innerWidth - 32);
+  document.getElementById('gameBody').innerHTML = `
+    <div class="instructions">Encuentra las ${cfg.pairs} parejas</div>
+    <div class="round-meta tabular" id="memInfo">Errores: 0 / ${cfg.maxMistakes}</div>
+    ${cfg.timeLimit ? '<div class="timer-bar"><div class="timer-fill" id="memTimer" style="width:100%"></div></div>' : ''}
+    <div class="memory-grid" style="grid-template-columns:repeat(${cfg.cols},1fr);max-width:${maxW}px">
+      ${cards.map((c, i) => `
+        <button type="button" class="memory-card ${cfg.peekMs > 0 ? 'flipped' : ''}" onclick="memClick(${i})" aria-label="Carta ${i+1}">
+          <span class="front">${c}</span><span class="back">?</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  if(cfg.peekMs > 0){
+    setGameTimeout(() => {
+      document.querySelectorAll('.memory-card').forEach(c => c.classList.remove('flipped'));
+      gameState.memLocked = false;
+    }, cfg.peekMs);
+  }
+
+  if(cfg.timeLimit){
+    const start = Date.now();
+    gameState.memInterval = setGameInterval(() => {
+      const pct = Math.max(0, 1 - (Date.now() - start) / cfg.timeLimit) * 100;
+      const bar = document.getElementById('memTimer');
+      if(bar) bar.style.width = pct + '%';
+      if(pct <= 0){
+        clearInterval(gameState.memInterval);
+        playWrong();
+        if(!loseLife()){
+          showToast('Tiempo agotado en el tablero (-1 vida)');
+          setGameTimeout(startMemoryBoard, 600);
+        }
+      }
+    }, 80);
+  }
+}
+function memClick(i){
+  if(gameState.ended || gameState.memLocked || gameState.memMatched.has(i) || gameState.memFlipped.includes(i)) return;
+  const cards = document.querySelectorAll('.memory-card');
+  cards[i].classList.add('flipped');
+  gameState.memFlipped.push(i);
+  playTone(520, 0.05);
+
+  if(gameState.memFlipped.length === 2){
+    const [a, b] = gameState.memFlipped;
+    if(gameState.memCards[a] === gameState.memCards[b]){
+      gameState.memMatched.add(a);
+      gameState.memMatched.add(b);
+      cards[a].classList.add('matched');
+      cards[b].classList.add('matched');
+      gameState.memFlipped = [];
+      playCorrect();
+      if(gameState.memMatched.size === gameState.memCards.length){
+        if(gameState.memInterval) clearInterval(gameState.memInterval);
+        const efficiency = Math.max(8, (gameState.memCfg.maxMistakes - gameState.memMistakes) * 4);
+        addScore(40 + efficiency);
+        gameState.rounds++;
+        advanceLevel();
+        setGameTimeout(startMemoryBoard, 650);
+      }
+    }else{
+      gameState.memMistakes++;
+      gameState.memLocked = true;
+      document.getElementById('memInfo').textContent = `Errores: ${gameState.memMistakes} / ${gameState.memCfg.maxMistakes}`;
+      setGameTimeout(() => {
+        if(cards[a]) cards[a].classList.remove('flipped');
+        if(cards[b]) cards[b].classList.remove('flipped');
+        gameState.memFlipped = [];
+        gameState.memLocked = false;
+        playWrong();
+        if(gameState.memMistakes >= gameState.memCfg.maxMistakes){
+          if(gameState.memInterval) clearInterval(gameState.memInterval);
+          if(!loseLife()){
+            showToast('Demasiados errores en este tablero (-1 vida)');
+            setGameTimeout(startMemoryBoard, 500);
+          }
+        }
+      }, gameState.memCfg.flipBackMs);
+    }
+  }
+}
+
+// ==================== 4, 5, 6. N-BACK (1 / DOUBLE / TRIPLE) ====================
+function initNBackMode(modalities){
+  gameState.nbackModalities = modalities;
+  startNBackBlock();
+}
+
+function generateNBackSequence(cfg){
+  const seq = [];
+  const { n, steps, modalities, colorCount, letterCount } = cfg;
+  const maxLetter = Math.min(NBACK_LETTERS.length, letterCount || 9) - 1;
+  for(let i = 0; i < steps; i++){
+    let pos = rand(0, 8);
+    let col = rand(0, colorCount - 1);
+    let snd = rand(0, maxLetter);
+    if(i >= n){
+      if(Math.random() < 0.30) pos = seq[i - n].pos;
+      if(modalities >= 3 && Math.random() < 0.30) col = seq[i - n].col;
+      if(modalities >= 2 && Math.random() < 0.30) snd = seq[i - n].snd;
+    }
+    seq.push({ pos, col, snd });
+  }
+  if(steps > n + 2){
+    const mIdx = n + 1;
+    seq[mIdx].pos = seq[mIdx - n].pos;
+    if(modalities >= 2){
+      const sIdx = Math.min(steps - 1, n + 2);
+      seq[sIdx].snd = seq[sIdx - n].snd;
+    }
+    if(modalities >= 3){
+      const cIdx = Math.min(steps - 1, n + 3);
+      seq[cIdx].col = seq[cIdx - n].col;
+    }
+  }
+  return seq;
+}
+
+function startNBackBlock(){
+  if(gameState.ended) return;
+  clearGameTimers();
+  gameTimer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+    document.getElementById('gameTime').textContent = `${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}`;
+  }, 200);
+
+  const cfg = getNBackConfig(gameState.nbackModalities, gameState.level);
+  gameState.nbCfg = cfg;
+  gameState.nbSeq = generateNBackSequence(cfg);
+  gameState.nbStep = 0;
+  gameState.nbStats = { hits:0, misses:0, fa:0, cr:0 };
+  gameState.nbPressed = { pos:false, col:false, snd:false };
+
+  const modeLabel = cfg.modalities === 1 ? '1 N-Back' : cfg.modalities === 2 ? 'Double N-Back' : 'Triple N-Back';
+  const buttonsHtml = cfg.modalities === 1
+    ? `<button type="button" class="nback-btn pos" id="nbPosBtn" onclick="nbackPress('pos')">Posición</button>`
+    : cfg.modalities === 2
+      ? `<button type="button" class="nback-btn pos" id="nbPosBtn" onclick="nbackPress('pos')">Posición</button>
+         <button type="button" class="nback-btn snd" id="nbSndBtn" onclick="nbackPress('snd')">Sonido / Letra</button>`
+      : `<button type="button" class="nback-btn pos" id="nbPosBtn" onclick="nbackPress('pos')">Posición</button>
+         <button type="button" class="nback-btn col" id="nbColBtn" onclick="nbackPress('col')">Color</button>
+         <button type="button" class="nback-btn snd" id="nbSndBtn" onclick="nbackPress('snd')">Sonido</button>`;
+  const keyHint = cfg.modalities === 1 ? 'Teclado: Espacio o A = Posición'
+    : cfg.modalities === 2 ? 'Teclado: A = Posición · S = Sonido/Letra'
+    : 'Teclado: A = Posición · S = Color · D = Sonido';
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular"><strong>${modeLabel} · N = ${cfg.n}</strong> · Paso <span id="nbStepTxt">0/${cfg.steps}</span></div>
+    <div class="instructions">Pulsa cuando coincida con hace <strong>${cfg.n}</strong> ${cfg.n === 1 ? 'paso' : 'pasos'}. Necesitas ≥ 65% de precisión para subir de nivel.</div>
+    <div class="nback-sound-cue" id="nbSoundCue">&nbsp;</div>
+    <div class="nback-grid" id="nbGrid">
+      ${Array(9).fill('<div class="nback-cell"></div>').join('')}
+    </div>
+    <div class="nback-actions">${buttonsHtml}</div>
+    <div class="nback-key-hint">${keyHint}</div>
+    <div class="feedback" id="nbBlockFb"></div>
+  `;
+
+  document.onkeydown = e => {
+    if(gameState.ended) return;
+    const k = e.key.toLowerCase();
+    if(cfg.modalities === 1 && (k === ' ' || k === 'a')){ e.preventDefault(); nbackPress('pos'); }
+    else if(cfg.modalities === 2){
+      if(k === 'a') nbackPress('pos');
+      if(k === 's') nbackPress('snd');
+    }else if(cfg.modalities === 3){
+      if(k === 'a') nbackPress('pos');
+      if(k === 's') nbackPress('col');
+      if(k === 'd') nbackPress('snd');
+    }
+  };
+
+  setGameTimeout(nbackNextStep, 700);
+}
+
+function evaluatePreviousNBackStep(){
+  const step = gameState.nbStep;
+  if(step <= 0) return;
+  const idx = step - 1;
+  const n = gameState.nbCfg.n;
+  const mod = gameState.nbCfg.modalities;
+  const activeChannels = mod === 1 ? ['pos'] : mod === 2 ? ['pos','snd'] : ['pos','col','snd'];
+
+  activeChannels.forEach(ch => {
+    const isMatch = idx >= n && gameState.nbSeq[idx][ch] === gameState.nbSeq[idx - n][ch];
+    const pressed = gameState.nbPressed[ch];
+    if(isMatch && !pressed) gameState.nbStats.misses++;
+    if(!isMatch && !pressed) gameState.nbStats.cr++;
+  });
+}
+
+function nbackNextStep(){
+  if(gameState.ended) return;
+  evaluatePreviousNBackStep();
+
+  if(gameState.nbStep >= gameState.nbCfg.steps){
+    finishNBackBlock();
+    return;
+  }
+
+  gameState.nbPressed = { pos:false, col:false, snd:false };
+  const item = gameState.nbSeq[gameState.nbStep];
+  gameState.nbStep++;
+
+  const cells = document.querySelectorAll('#nbGrid .nback-cell');
+  cells.forEach(c => { c.classList.remove('active'); c.style.background = ''; c.textContent = ''; });
+
+  const targetCell = cells[item.pos];
+  targetCell.classList.add('active');
+  if(gameState.nbCfg.modalities >= 3){
+    targetCell.style.background = TRI_COLORS[item.col];
+    targetCell.style.color = '#090d16';
+  }
+  if(gameState.nbCfg.modalities >= 2){
+    const letter = NBACK_LETTERS[item.snd];
+    targetCell.textContent = letter;
+    document.getElementById('nbSoundCue').textContent = `Letra / Tono: ${letter}`;
+    playTone(NBACK_TONES[item.snd], 0.22);
+  }else{
+    playTone(NBACK_TONES[item.pos], 0.16);
+  }
+
+  document.getElementById('nbStepTxt').textContent = `${gameState.nbStep}/${gameState.nbCfg.steps}`;
+  ['nbPosBtn','nbColBtn','nbSndBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if(b) b.classList.remove('hit','miss');
+  });
+
+  const flashTime = Math.round(gameState.nbCfg.intervalMs * 0.72);
+  const gapTime = gameState.nbCfg.intervalMs - flashTime;
+  setGameTimeout(() => {
+    cells.forEach(c => { c.classList.remove('active'); c.style.background = ''; c.textContent = ''; });
+    const cue = document.getElementById('nbSoundCue');
+    if(cue) cue.innerHTML = '&nbsp;';
+    setGameTimeout(nbackNextStep, gapTime);
+  }, flashTime);
+}
+
+function nbackPress(ch){
+  if(gameState.ended || gameState.nbStep === 0 || gameState.nbPressed[ch]) return;
+  gameState.nbPressed[ch] = true;
+  const idx = gameState.nbStep - 1;
+  const n = gameState.nbCfg.n;
+  const isMatch = idx >= n && gameState.nbSeq[idx][ch] === gameState.nbSeq[idx - n][ch];
+  const btnId = ch === 'pos' ? 'nbPosBtn' : ch === 'col' ? 'nbColBtn' : 'nbSndBtn';
+  const btn = document.getElementById(btnId);
+
+  if(isMatch){
+    gameState.nbStats.hits++;
+    if(btn) btn.classList.add('hit');
+    addScore(18 * gameState.nbCfg.modalities);
+    playTone(880, 0.08);
+  }else{
+    gameState.nbStats.fa++;
+    if(btn) btn.classList.add('miss');
+    playTone(210, 0.12);
+  }
+}
+
+function finishNBackBlock(){
+  const s = gameState.nbStats;
+  const denom = s.hits + s.misses + s.fa;
+  const acc = denom === 0 ? 100 : Math.round((s.hits / denom) * 100);
+  const fb = document.getElementById('nbBlockFb');
+  gameState.rounds++;
+
+  if(acc >= 65){
+    if(acc === 100 && s.hits > 0){
+      DB.stats.perfectNBackBlocks = (DB.stats.perfectNBackBlocks || 0) + 1;
+      scheduleSaveDB();
+    }
+    addScore(Math.round(acc * 0.55) * gameState.nbCfg.modalities);
+    fb.textContent = `✓ Precisión ${acc}% — ¡Subes de nivel!`;
+    fb.className = 'feedback ok';
+    playCorrect();
+    advanceLevel();
+    setGameTimeout(startNBackBlock, 1400);
+  }else{
+    fb.textContent = `✗ Precisión ${acc}% (mín. 65%) — -1 vida`;
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()){
+      setGameTimeout(startNBackBlock, 1500);
+    }
+  }
+}
+
+// ==================== 7. NUMBER MEMORY ====================
+function initNumMem(){
+  nextNumRound();
+}
+function nextNumRound(){
+  if(gameState.ended) return;
+  const cfg = getNumberConfig(gameState.level);
+  const num = Array.from({length: cfg.digits}, (_, i) => i === 0 ? rand(1,9) : rand(0,9)).join('');
+  gameState.currentNum = num;
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · ${cfg.digits} dígitos</div>
+    <div class="instructions">Memoriza el número</div>
+    <div class="num-display tabular">${num}</div>
+    <div class="timer-bar"><div class="timer-fill" id="numTimer" style="width:100%"></div></div>
+  `;
+
+  const start = Date.now();
+  const iv = setGameInterval(() => {
+    const pct = Math.max(0, 1 - (Date.now() - start) / cfg.showMs) * 100;
+    const bar = document.getElementById('numTimer');
+    if(bar) bar.style.width = pct + '%';
+    if(pct <= 0){
+      clearInterval(iv);
+      showNumInput();
+    }
+  }, 30);
+}
+function showNumInput(){
+  if(gameState.ended) return;
+  document.getElementById('gameBody').innerHTML = `
+    <div class="instructions">Escribe el número que viste</div>
+    <input type="text" class="answer-input tabular" id="numInput" inputmode="numeric" autocomplete="off" aria-label="Número memorizado" style="letter-spacing:.1em">
+    <div class="feedback" id="numFeedback"></div>
+    <div class="numpad" aria-label="Teclado numérico">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="numpad-btn" onclick="numPadTap('${n}')">${n}</button>`).join('')}
+      <button type="button" class="numpad-btn" onclick="numPadTap('back')" aria-label="Borrar">⌫</button>
+      <button type="button" class="numpad-btn" onclick="numPadTap('0')">0</button>
+      <button type="button" class="numpad-btn confirm" onclick="numPadTap('enter')" aria-label="Confirmar">✓</button>
+    </div>
+  `;
+  const inp = document.getElementById('numInput');
+  if(window.innerWidth <= 768) inp.readOnly = true;
+  else inp.focus();
+  document.onkeydown = e => {
+    if(gameState.ended || inp.disabled) return;
+    if(e.key === 'Enter'){ e.preventDefault(); checkNum(); }
+    else if(document.activeElement !== inp){
+      if(/^[0-9]$/.test(e.key)) numPadTap(e.key);
+      else if(e.key === 'Backspace'){ e.preventDefault(); numPadTap('back'); }
+    }
+  };
+  inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); checkNum(); } };
+}
+function numPadTap(k){
+  const inp = document.getElementById('numInput');
+  if(!inp || inp.disabled) return;
+  if(k === 'back') inp.value = inp.value.slice(0, -1);
+  else if(k === 'enter') checkNum();
+  else inp.value += k;
+}
+function checkNum(){
+  const inp = document.getElementById('numInput');
+  if(!inp || inp.disabled) return;
+  inp.disabled = true;
+  const val = inp.value.trim();
+  const fb = document.getElementById('numFeedback');
+  gameState.rounds++;
+  if(val === gameState.currentNum){
+    fb.textContent = '✓ ¡Correcto!';
+    fb.className = 'feedback ok';
+    addScore(20 + gameState.currentNum.length * 6);
+    playCorrect();
+    advanceLevel();
+    setGameTimeout(nextNumRound, 700);
+  }else{
+    fb.textContent = `✗ Era ${gameState.currentNum}`;
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextNumRound, 1100);
+  }
+}
+
+// ==================== 8. PATTERN RECALL ====================
+function initPattern(){
+  nextPattern();
+}
+function nextPattern(){
+  if(gameState.ended) return;
+  const cfg = getPatternConfig(gameState.level);
+  const total = cfg.size * cfg.size;
+  const indices = shuffle(Array.from({length: total}, (_, i) => i)).slice(0, cfg.count);
+  gameState.patCfg = cfg;
+  gameState.patTarget = new Set(indices);
+  gameState.patSelected = new Set();
+  gameState.patInteractive = false;
+
+  const maxW = Math.min(cfg.size * 54, window.innerWidth - 28);
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Cuadrícula ${cfg.size}×${cfg.size}</div>
+    <div class="instructions" id="patMsg">Memoriza las ${cfg.count} casillas iluminadas</div>
+    <div class="pattern-grid" style="grid-template-columns:repeat(${cfg.size},1fr);max-width:${maxW}px">
+      ${Array.from({length: total}, (_, i) => `<button type="button" class="pattern-cell ${indices.includes(i) ? 'lit' : ''}" data-i="${i}" aria-label="Casilla ${i+1}"></button>`).join('')}
+    </div>
+  `;
+
+  setGameTimeout(() => {
+    gameState.patInteractive = true;
+    const msg = document.getElementById('patMsg');
+    if(msg) msg.textContent = `Toca las ${cfg.count} casillas (${gameState.patSelected.size}/${cfg.count})`;
+    document.querySelectorAll('.pattern-cell').forEach(c => {
+      c.classList.remove('lit');
+      c.onclick = () => patClick(c);
+    });
+  }, cfg.showMs);
+}
+function patClick(cell){
+  if(!gameState.patInteractive || gameState.ended) return;
+  const i = Number(cell.dataset.i);
+  if(gameState.patSelected.has(i)) return;
+  gameState.patSelected.add(i);
+  cell.classList.add('picked');
+  playTone(540, 0.05);
+  document.getElementById('patMsg').textContent = `Toca las ${gameState.patCfg.count} casillas (${gameState.patSelected.size}/${gameState.patCfg.count})`;
+
+  if(gameState.patSelected.size === gameState.patCfg.count){
+    gameState.patInteractive = false;
+    let correct = 0;
+    document.querySelectorAll('.pattern-cell').forEach(c => {
+      const ci = Number(c.dataset.i);
+      if(gameState.patTarget.has(ci)){
+        c.classList.add('ok');
+        if(gameState.patSelected.has(ci)) correct++;
+      }else if(gameState.patSelected.has(ci)){
+        c.classList.add('bad');
+      }
+    });
+    gameState.rounds++;
+    if(correct === gameState.patCfg.count){
+      addScore(25 + gameState.patCfg.count * 5);
+      playCorrect();
+      advanceLevel();
+      setGameTimeout(nextPattern, 850);
+    }else{
+      playWrong();
+      if(!loseLife()) setGameTimeout(nextPattern, 1100);
+    }
+  }
+}
+
+// ==================== 9. SIMON SAYS ====================
+const SIMON_COLORS = [
+  '#ef4444','#22c55e','#3b82f6','#f59e0b',
+  '#a855f7','#06b6d4','#f97316','#ec4899',
+  '#14b8a6','#eab308','#6366f1','#f43f5e',
+  '#84cc16','#0ea5e9','#d946ef','#fb7185'
+];
+function initSequence(){
+  const cfg = getSimonConfig(gameState.level);
+  gameState.seqSequence = [];
+  gameState.seqCompletedRounds = 0;
+  gameState.seqLastTapAt = 0;
+  for(let i = 0; i < cfg.startLen - 1; i++){
+    gameState.seqSequence.push(rand(0, cfg.buttonCount - 1));
+  }
+  renderSeqBoard(cfg.buttonCount);
+  seqAddAndPlay();
+}
+function renderSeqBoard(count){
+  const cols = count === 4 ? 2 : count <= 12 ? 3 : 4;
+  const maxW = count === 16 ? 'min(340px, 88vw)' : count >= 9 ? 'min(320px, 86vw)' : 'min(280px, 80vw)';
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular" id="seqRoundTxt">Longitud: 1 · ${count} botones</div>
+    <div class="instructions" id="seqMsg">Observa la secuencia</div>
+    <div class="seq-grid" style="grid-template-columns:repeat(${cols},1fr);width:${maxW}" id="seqGrid">
+      ${SIMON_COLORS.slice(0, count).map((c, i) => `
+        <button type="button" class="seq-btn" style="background:${c}" data-i="${i}" onclick="seqInput(${i})" aria-label="Color ${i+1}"></button>
+      `).join('')}
+    </div>
+  `;
+}
+function seqAddAndPlay(){
+  if(gameState.ended) return;
+  const cfg = getSimonConfig(gameState.level);
+  if(document.querySelectorAll('.seq-btn').length !== cfg.buttonCount){
+    renderSeqBoard(cfg.buttonCount);
+  }
+  gameState.seqSequence.push(rand(0, cfg.buttonCount - 1));
+  playSimonSequence();
+}
+function playSimonSequence(){
+  if(gameState.ended) return;
+  const cfg = getSimonConfig(gameState.level);
+  gameState.seqStep = 0;
+  gameState.seqInputAllowed = false;
+  const btns = document.querySelectorAll('.seq-btn');
+  btns.forEach(b => b.classList.remove('flash','wrong-flash','hint-flash'));
+
+  const rTxt = document.getElementById('seqRoundTxt');
+  if(rTxt) rTxt.textContent = `Longitud: ${gameState.seqSequence.length} · ${cfg.buttonCount} botones`;
+  const msg = document.getElementById('seqMsg');
+  if(msg) msg.textContent = 'Observa con atención...';
+
+  let i = 0;
+  const stepFn = () => {
+    if(gameState.ended) return;
+    btns.forEach(b => b.classList.remove('flash'));
+    if(i >= gameState.seqSequence.length){
+      gameState.seqInputAllowed = true;
+      const m = document.getElementById('seqMsg');
+      if(m) m.textContent = `Tu turno: repite ${gameState.seqSequence.length} pasos`;
+      return;
+    }
+    const idx = gameState.seqSequence[i];
+    if(btns[idx]) btns[idx].classList.add('flash');
+    playTone(260 + idx * 45, 0.16);
+    i++;
+    setGameTimeout(() => {
+      btns.forEach(b => b.classList.remove('flash'));
+      setGameTimeout(stepFn, Math.round(cfg.speed * 0.32));
+    }, Math.round(cfg.speed * 0.68));
+  };
+  setGameTimeout(stepFn, 420);
+}
+function seqInput(i){
+  if(!gameState.seqInputAllowed || gameState.ended) return;
+  const now = Date.now();
+  if(now - (gameState.seqLastTapAt || 0) < 95) return;
+  gameState.seqLastTapAt = now;
+
+  const btns = document.querySelectorAll('.seq-btn');
+  const expected = gameState.seqSequence[gameState.seqStep];
+
+  if(i === expected){
+    if(btns[i]){
+      btns[i].classList.add('flash');
+      setGameTimeout(() => btns[i] && btns[i].classList.remove('flash'), 160);
+    }
+    playTone(260 + i * 45, 0.14);
+    gameState.seqStep++;
+    if(gameState.seqStep >= gameState.seqSequence.length){
+      gameState.seqInputAllowed = false;
+      gameState.rounds++;
+      gameState.seqCompletedRounds++;
+      addScore(22 + gameState.seqSequence.length * 6);
+      playCorrect();
+      if(gameState.seqCompletedRounds % 2 === 0) advanceLevel();
+      setGameTimeout(seqAddAndPlay, 650);
+    }
+  }else{
+    gameState.seqInputAllowed = false;
+    gameState.rounds++;
+    playWrong();
+    if(btns[i]) btns[i].classList.add('wrong-flash');
+    if(btns[expected]) btns[expected].classList.add('hint-flash');
+    const m = document.getElementById('seqMsg');
+    if(m) m.textContent = '✗ Color equivocado (-1 vida). Observa de nuevo...';
+    if(!loseLife()){
+      setGameTimeout(playSimonSequence, 1100);
+    }
+  }
+}
+
+// ==================== 10. SPEED MATCH ====================
+function initSpeed(){
+  gameState.speedAll = ['🔴','🔵','🟢','🟡','🟣','🟠','⭐','💎','🌙','❤️','♠️','♦️','🔺','🔻','🔸','🔹','⚫','⚪'];
+  gameState.speedPrev = null;
+  gameState.speedCurrent = null;
+  gameState.speedCorrect = 0;
+  nextSpeedRound();
+}
+function nextSpeedRound(){
+  if(gameState.ended) return;
+  if(gameState.speedInterval) clearInterval(gameState.speedInterval);
+  const poolSize = Math.min(gameState.speedAll.length, 3 + gameState.level);
+  const pool = gameState.speedAll.slice(0, poolSize);
+  gameState.speedPrev = gameState.speedCurrent;
+  const shouldMatch = gameState.speedPrev && Math.random() < 0.4;
+  gameState.speedCurrent = shouldMatch ? gameState.speedPrev : pool[rand(0, pool.length - 1)];
+  gameState.speedStart = Date.now();
+  gameState.speedLocked = false;
+
+  const isFirst = !gameState.speedPrev;
+  const limit = Math.max(850, 3600 - (gameState.level - 1) * 95);
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Aciertos ${gameState.speedCorrect}</div>
+    <div class="speed-cards">
+      ${gameState.speedPrev ? `<div class="speed-card prev" aria-label="Símbolo anterior">${gameState.speedPrev}</div>` : ''}
+      <div class="speed-card" aria-label="Símbolo actual">${gameState.speedCurrent}</div>
+    </div>
+    <div class="instructions">${isFirst ? 'Memoriza este primer símbolo' : '¿El símbolo actual es igual al anterior?'}</div>
+    ${isFirst
+      ? `<button type="button" class="btn btn-primary" onclick="nextSpeedRound()">Continuar</button>`
+      : `<div class="timer-bar"><div class="timer-fill" id="speedTimer" style="width:100%"></div></div>
+         <div class="choice-row">
+           <button type="button" class="btn btn-danger" onclick="speedAnswer(false)">✗ Diferente [←]</button>
+           <button type="button" class="btn btn-primary" onclick="speedAnswer(true)">✓ Igual [→]</button>
+         </div>
+         <div class="feedback" id="speedFb"></div>`
+    }
+  `;
+
+  if(isFirst){
+    document.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') nextSpeedRound(); };
+  }else{
+    document.onkeydown = e => {
+      if(e.key === 'ArrowLeft') speedAnswer(false);
+      if(e.key === 'ArrowRight') speedAnswer(true);
+    };
+    gameState.speedInterval = setGameInterval(() => {
+      const pct = Math.max(0, 1 - (Date.now() - gameState.speedStart) / limit) * 100;
+      const bar = document.getElementById('speedTimer');
+      if(bar) bar.style.width = pct + '%';
+      if(pct <= 0){
+        clearInterval(gameState.speedInterval);
+        speedAnswer(null);
+      }
+    }, 40);
+  }
+}
+function speedAnswer(same){
+  if(gameState.speedLocked || gameState.ended) return;
+  gameState.speedLocked = true;
+  clearInterval(gameState.speedInterval);
+  const rt = Date.now() - gameState.speedStart;
+  const isMatch = gameState.speedCurrent === gameState.speedPrev;
+  const fb = document.getElementById('speedFb');
+  gameState.rounds++;
+
+  if(same !== null && same === isMatch){
+    fb.textContent = `✓ ${rt} ms`;
+    fb.className = 'feedback ok';
+    gameState.speedCorrect++;
+    addScore(Math.max(15, Math.round(42 - rt / 75)));
+    playCorrect();
+    if(gameState.speedCorrect % 6 === 0) advanceLevel();
+    setGameTimeout(nextSpeedRound, 380);
+  }else{
+    fb.textContent = same === null ? '✗ Tiempo agotado' : '✗ Incorrecto';
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextSpeedRound, 650);
+  }
+}
+
+// ==================== 11. REACTION TIME ====================
+function initReaction(){
+  gameState.reactHits = 0;
+  nextReaction();
+}
+function getReactionTargetMs(level){
+  return Math.max(185, 620 - (level - 1) * 18);
+}
+function nextReaction(){
+  if(gameState.ended) return;
+  const targetMs = getReactionTargetMs(gameState.level);
+  gameState.reactReady = false;
+  gameState.reactClicked = false;
+  gameState.reactIsDecoy = gameState.level >= 8 && Math.random() < 0.25;
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Objetivo &lt; ${targetMs} ms</div>
+    <button type="button" class="reaction-pad wait" id="reactionBox" onclick="reactionClick()">
+      <span>Espera el verde...</span>
+    </button>
+    <div class="feedback" id="reactFb"></div>
+  `;
+
+  const delay = 1100 + Math.random() * 2500;
+  gameState.reactTimeout = setGameTimeout(() => {
+    const box = document.getElementById('reactionBox');
+    if(!box || gameState.ended) return;
+    gameState.reactReady = true;
+    gameState.reactStart = Date.now();
+    if(gameState.reactIsDecoy){
+      box.className = 'reaction-pad decoy';
+      box.innerHTML = '<span>¡TRAMPA! NO TOQUES</span>';
+      gameState.reactDecoyTimer = setGameTimeout(() => {
+        if(!gameState.reactClicked && !gameState.ended){
+          gameState.reactClicked = true;
+          gameState.rounds++;
+          gameState.reactHits++;
+          addScore(28);
+          playCorrect();
+          const fb = document.getElementById('reactFb');
+          if(fb){ fb.textContent = '✓ ¡Bien evitada!'; fb.className = 'feedback ok'; }
+          if(gameState.reactHits % 3 === 0) advanceLevel();
+          setGameTimeout(nextReaction, 750);
+        }
+      }, 1150);
+    }else{
+      box.className = 'reaction-pad go';
+      box.innerHTML = '<span>¡TOCA AHORA!</span>';
+    }
+  }, delay);
+}
+function reactionClick(){
+  if(gameState.reactClicked || gameState.ended) return;
+  gameState.reactClicked = true;
+  clearTimeout(gameState.reactTimeout);
+  clearTimeout(gameState.reactDecoyTimer);
+  const fb = document.getElementById('reactFb');
+  const box = document.getElementById('reactionBox');
+  gameState.rounds++;
+
+  if(!gameState.reactReady){
+    box.className = 'reaction-pad idle';
+    box.innerHTML = '<span>Demasiado pronto</span>';
+    fb.textContent = '✗ Espera al color verde (-1 vida)';
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextReaction, 900);
+    return;
+  }
+
+  if(gameState.reactIsDecoy){
+    box.className = 'reaction-pad idle';
+    box.innerHTML = '<span>¡Era trampa!</span>';
+    fb.textContent = '✗ Tocaste la señal naranja (-1 vida)';
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextReaction, 950);
+    return;
+  }
+
+  const rt = Date.now() - gameState.reactStart;
+  const targetMs = getReactionTargetMs(gameState.level);
+  box.className = 'reaction-pad idle';
+  box.innerHTML = `<span class="tabular">${rt} ms</span>`;
+
+  if(rt <= targetMs){
+    fb.textContent = `✓ ¡Rápido! (${rt} ms)`;
+    fb.className = 'feedback ok';
+    gameState.reactHits++;
+    if(!DB.stats.bestReactionMs || rt < DB.stats.bestReactionMs){
+      DB.stats.bestReactionMs = rt;
+      scheduleSaveDB();
+    }
+    addScore(24 + Math.max(8, Math.round((targetMs - rt) / 4)));
+    playCorrect();
+    if(gameState.reactHits % 3 === 0) advanceLevel();
+    setGameTimeout(nextReaction, 800);
+  }else{
+    fb.textContent = `✗ Lento (${rt} ms > ${targetMs} ms) -1 vida`;
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextReaction, 1000);
+  }
+}
+
+// ==================== 12. WORD MEMORY ====================
+const WORD_BANK = [
+  'casa','perro','gato','sol','luna','mar','río','flor','árbol','libro','mesa','silla','coche','tren','avión','nube',
+  'piedra','fuego','agua','tierra','viento','estrella','camino','puerta','ventana','jardín','montaña','lago','bosque','campo',
+  'ciudad','pueblo','calle','plaza','torre','puente','isla','playa','ola','barco','pez','pájaro','lobo','oso','león','tigre',
+  'caballo','mariposa','hormiga','araña','serpiente','ratón','conejo','cielo','nieve','lluvia','trueno','rayo','hielo','fuente',
+  'reloj','espejo','llave','anillo','corona','espada','escudo','mapa','brújula','tesoro','diamante','oro','plata','cobre',
+  'faro','velero','valle','cumbre','desierto','selva','prado','colina','cueva','volcán','cascada','arroyo',
+  'marea','solar','florecer','lucero','campana','cartera','puente','cristal','cobre','metal','cuarzo','coral','brisa','niebla',
+  'sendero','roble','pino','cedro','abedul','sauce','loto','lirio','jazmín','dalia','tulipán','rosa','clavel','trigo','maíz'
+];
+function initWordMem(){
+  gameState.wordSeen = new Set();
+  gameState.wordSeenArr = [];
+  gameState.wordFreshPool = shuffle([...WORD_BANK]);
+  gameState.wordCorrect = 0;
+  nextWordRound();
+}
+function nextWordRound(){
+  if(gameState.ended) return;
+  if(gameState.wordInterval) clearInterval(gameState.wordInterval);
+  if(gameState.wordFreshPool.length === 0){
+    gameState.wordFreshPool = shuffle([...WORD_BANK]);
+  }
+  const canRepeat = gameState.wordSeenArr.length >= 3 && Math.random() < 0.40;
+  let word;
+  if(canRepeat){
+    word = gameState.wordSeenArr[rand(0, gameState.wordSeenArr.length - 1)];
+  }else{
+    word = gameState.wordFreshPool.pop();
+    if(gameState.wordSeen.has(word) && gameState.wordFreshPool.length > 0){
+      word = gameState.wordFreshPool.pop();
+    }
+  }
+  gameState.currentWord = word;
+  gameState.wordLocked = false;
+  const limit = Math.max(1600, 6500 - (gameState.level - 1) * 140);
+  const start = Date.now();
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Aciertos ${gameState.wordCorrect}</div>
+    <div class="word-card">${word}</div>
+    <div class="instructions">¿Ya viste esta palabra en esta partida?</div>
+    <div class="timer-bar"><div class="timer-fill" id="wordTimer" style="width:100%"></div></div>
+    <div class="choice-row">
+      <button type="button" class="btn btn-ghost" onclick="wordAnswer(false)">Nueva [←]</button>
+      <button type="button" class="btn btn-primary" onclick="wordAnswer(true)">Ya vista [→]</button>
+    </div>
+    <div class="feedback" id="wordFb"></div>
+  `;
+
+  document.onkeydown = e => {
+    if(e.key === 'ArrowLeft') wordAnswer(false);
+    if(e.key === 'ArrowRight') wordAnswer(true);
+  };
+
+  gameState.wordInterval = setGameInterval(() => {
+    const pct = Math.max(0, 1 - (Date.now() - start) / limit) * 100;
+    const bar = document.getElementById('wordTimer');
+    if(bar) bar.style.width = pct + '%';
+    if(pct <= 0){
+      clearInterval(gameState.wordInterval);
+      wordAnswer(null);
+    }
+  }, 50);
+}
+function wordAnswer(claimedSeen){
+  if(gameState.wordLocked || gameState.ended) return;
+  gameState.wordLocked = true;
+  clearInterval(gameState.wordInterval);
+  const wasSeen = gameState.wordSeen.has(gameState.currentWord);
+  if(!wasSeen){
+    gameState.wordSeen.add(gameState.currentWord);
+    gameState.wordSeenArr.push(gameState.currentWord);
+  }
+  const fb = document.getElementById('wordFb');
+  gameState.rounds++;
+
+  if(claimedSeen !== null && claimedSeen === wasSeen){
+    fb.textContent = '✓ Correcto';
+    fb.className = 'feedback ok';
+    gameState.wordCorrect++;
+    if(gameState.wordCorrect > (DB.stats.bestWordStreak || 0)){
+      DB.stats.bestWordStreak = gameState.wordCorrect;
+      scheduleSaveDB();
+    }
+    addScore(22);
+    playCorrect();
+    if(gameState.wordCorrect % 6 === 0) advanceLevel();
+    setGameTimeout(nextWordRound, 420);
+  }else{
+    fb.textContent = claimedSeen === null ? '✗ Tiempo agotado' : (wasSeen ? '✗ Ya había salido' : '✗ Era nueva');
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextWordRound, 750);
+  }
+}
+
+// ==================== 13. CUBE VISION (MEMORIZE + ROTATE) ====================
+function initCube(){
+  nextCubeRound();
+}
+function nextCubeRound(){
+  if(gameState.ended) return;
+  if(gameState.cubeInterval) clearInterval(gameState.cubeInterval);
+  const cfg = getCubeConfig(gameState.level);
+  const palette = TRI_COLORS.slice(0, cfg.colorCount);
+  const total = cfg.size * cfg.size;
+  const face = Array.from({length: total}, () => palette[rand(0, palette.length - 1)]);
+  const rot = cfg.rots[rand(0, cfg.rots.length - 1)];
+  const answer = transformGrid(face, cfg.size, rot);
+
+  gameState.cubeCfg = cfg;
+  gameState.cubePalette = palette;
+  gameState.cubeFace = face;
+  gameState.cubeRot = rot;
+  gameState.cubeAnswer = answer;
+  gameState.cubeUser = Array(total).fill(null);
+  gameState.cubeBrush = palette[0];
+  gameState.cubePhase = 'memorize';
+
+  // Phase 1: Memorize the face before hiding and rotating
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Cubo ${cfg.size}×${cfg.size} · ${cfg.colorCount} colores</div>
+    <div class="instructions">Memoriza los colores de la cara frontal. Luego se ocultará y deberás rotarla.</div>
+    <div class="cube-face-grid" style="grid-template-columns:repeat(${cfg.size},auto);margin:14px auto">
+      ${face.map(c => `<div class="cube-tile" style="background:${c}"></div>`).join('')}
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="cubeMemTimer" style="width:100%"></div></div>
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="startCubeRotatePhase()">Ya lo memoricé →</button>
+  `;
+
+  const start = Date.now();
+  gameState.cubeInterval = setGameInterval(() => {
+    const pct = Math.max(0, 1 - (Date.now() - start) / cfg.showMs) * 100;
+    const bar = document.getElementById('cubeMemTimer');
+    if(bar) bar.style.width = pct + '%';
+    if(pct <= 0){
+      clearInterval(gameState.cubeInterval);
+      startCubeRotatePhase();
+    }
+  }, 40);
+}
+
+function startCubeRotatePhase(){
+  if(gameState.ended || gameState.cubePhase !== 'memorize') return;
+  gameState.cubePhase = 'rotate';
+  if(gameState.cubeInterval) clearInterval(gameState.cubeInterval);
+
+  const cfg = gameState.cubeCfg;
+  const total = cfg.size * cfg.size;
+  const palette = gameState.cubePalette;
+
+  document.getElementById('gameBody').innerHTML = `
+    <div class="round-meta tabular">Ronda ${gameState.rounds + 1} · Cubo ${cfg.size}×${cfg.size}</div>
+    <div class="instructions">Aplica de memoria: <strong>${gameState.cubeRot}</strong></div>
+    <div class="cube-wrap">
+      <div>
+        <div class="game-meta" style="text-align:center;margin-bottom:6px">Original (oculto)</div>
+        <div class="cube-face-grid" style="grid-template-columns:repeat(${cfg.size},auto)">
+          ${Array.from({length: total}, () => `<div class="cube-tile hidden-tile">?</div>`).join('')}
+        </div>
+      </div>
+      <div class="cube-arrow" aria-hidden="true">→</div>
+      <div>
+        <div class="game-meta" style="text-align:center;margin-bottom:6px">Tu respuesta</div>
+        <div class="cube-face-grid" style="grid-template-columns:repeat(${cfg.size},auto)">
+          ${Array.from({length: total}, (_, i) => `<button type="button" class="cube-tile editable" id="cubeCell${i}" onclick="cubePaint(${i})" aria-label="Casilla ${i+1}"></button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="palette-row" aria-label="Selector de color">
+      ${palette.map((c, idx) => `<button type="button" class="palette-swatch ${idx === 0 ? 'selected' : ''}" style="background:${c}" onclick="cubeSelectColor('${c}', this)" aria-label="Color ${idx+1}"></button>`).join('')}
+    </div>
+    <button type="button" class="btn btn-primary" onclick="cubeCheck()">Verificar respuesta</button>
+    <div class="feedback" id="cubeFb"></div>
+  `;
+}
+
+function cubeSelectColor(c, el){
+  gameState.cubeBrush = c;
+  document.querySelectorAll('.palette-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function cubePaint(i){
+  if(gameState.cubePhase !== 'rotate' || gameState.ended) return;
+  gameState.cubeUser[i] = gameState.cubeBrush;
+  const cell = document.getElementById('cubeCell' + i);
+  if(cell) cell.style.background = gameState.cubeBrush;
+  playTone(460, 0.04);
+}
+function cubeCheck(){
+  if(gameState.ended || gameState.cubePhase !== 'rotate') return;
+  gameState.cubePhase = 'checked';
+  const total = gameState.cubeAnswer.length;
+  let correct = 0;
+  for(let i = 0; i < total; i++){
+    if(gameState.cubeUser[i] === gameState.cubeAnswer[i]) correct++;
+    const cell = document.getElementById('cubeCell' + i);
+    if(cell) cell.style.background = gameState.cubeAnswer[i];
+  }
+  // Reveal original as well
+  document.querySelectorAll('.hidden-tile').forEach((el, idx) => {
+    el.style.background = gameState.cubeFace[idx];
+    el.textContent = '';
+  });
+
+  const minCorrect = total === 4 ? 4 : total === 9 ? 7 : Math.ceil(total * 0.78);
+  const fb = document.getElementById('cubeFb');
+  gameState.rounds++;
+
+  if(correct >= minCorrect){
+    fb.textContent = `✓ ${correct}/${total} correctas`;
+    fb.className = 'feedback ok';
+    addScore(Math.round((correct / total) * 55));
+    playCorrect();
+    advanceLevel();
+    setGameTimeout(nextCubeRound, 1100);
+  }else{
+    fb.textContent = `✗ ${correct}/${total} correctas (-1 vida)`;
+    fb.className = 'feedback bad';
+    playWrong();
+    if(!loseLife()) setGameTimeout(nextCubeRound, 1400);
+  }
+}
+
+// ==================== BOOT ====================
+loadDB();
+renderAll();
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function'){
+  window.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    const confirmModal = document.getElementById('confirmModal');
+    if(confirmModal && confirmModal.classList.contains('active')){
+      closeConfirmModal();
+      return;
+    }
+    const resultModal = document.getElementById('resultModal');
+    const gameScreen = document.getElementById('gameScreen');
+    if(gameScreen && gameScreen.classList.contains('active') && !(resultModal && resultModal.classList.contains('active'))){
+      exitGame();
+    }
+  });
+}
+</script>
+</body>
+</html>
